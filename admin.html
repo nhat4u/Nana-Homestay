@@ -582,6 +582,41 @@
         return (num / 1000) + "k";
     }
 
+    // Chuyển chuỗi giờ như "12h30", "18h", "16h30" thành số phút từ 00:00 (0..1440)
+    function parseTimeToMinutes(str) {
+        if (!str) return null;
+        const m = str.match(/([0-9]{1,2})\s*(?:h|:|giờ)\s*([0-9]{1,2})?/i);
+        if (!m) return null;
+        const h = parseInt(m[1], 10);
+        const min = m[2] ? parseInt(m[2], 10) : 0;
+        if (Number.isNaN(h) || Number.isNaN(min) || h > 24 || min >= 60) return null;
+        return h * 60 + min;
+    }
+
+    // Chuyển ngày/tháng (VD: "19/11" hoặc "(19/11)") thành { day, month }
+    function parseDayMonth(str, fallbackMonth) {
+        if (!str) return { day: null, month: fallbackMonth };
+        const m = str.match(/\(?([0-9]{1,2})\s*\/\s*([0-9]{1,2})\)?/);
+        if (!m) return { day: null, month: fallbackMonth };
+        return { day: parseInt(m[1], 10), month: parseInt(m[2], 10) };
+    }
+
+    // Chuyển phút trong ngày thành mốc 30 phút (0..47)
+    function minutesToHalfHourIndex(mins) {
+        return Math.floor(Math.max(0, Math.min(1439, mins)) / 30);
+    }
+
+    function formatHalfHourIndex(year, month, day, idx) {
+        const dt = new Date(year, month - 1, day);
+        dt.setMinutes(dt.getMinutes() + idx * 30);
+        const dStr = String(dt.getDate()).padStart(2, '0');
+        const mStr = String(dt.getMonth() + 1).padStart(2, '0');
+        const totalMins = dt.getHours() * 60 + dt.getMinutes();
+        const h1 = String(Math.floor(totalMins / 60)).padStart(2, '0');
+        const min1 = String(totalMins % 60).padStart(2, '0');
+        return `${h1}h${min1} (${dStr}/${mStr})`;
+    }
+
     const pricing = {
         normal: { combo2h: 150000, combo4h: 210000, overnight: 300000, fullday: 380000, nightday: 450000 },
         weekend: { combo2h: 150000, combo4h: 210000, overnight: 330000, fullday: 420000, nightday: 490000 }
@@ -610,6 +645,62 @@
         return price > rates.fullday ? rates.fullday : price;
     }
 
+    // Tạo danh sách các ô 30p của một đơn:
+    // - guestSlots: khoảng khách đang ở [inMins, outMins)
+    // - cleaningSlots: khoảng đệm dọn 30 phút sau check-out [outMins, outMins + 30)
+    function buildBookingHalfHourSlots(inMins, inDay, inMonth, outMins, outDay, outMonth, year) {
+        const guestSlots = [];
+        const cleaningSlots = [];
+        if (inMins === null || outMins === null || !inDay || !inMonth) {
+            return { guestSlots, cleaningSlots, allSlots: [] };
+        }
+
+        const startDate = new Date(year, inMonth - 1, inDay, 0, 0, 0, 0);
+        const startTotalMins = inMins;
+
+        let endDay = outDay || inDay;
+        let endMonth = outMonth || inMonth;
+        let endDate = new Date(year, endMonth - 1, endDay, 0, 0, 0, 0);
+        let endTotalMins = (endDate - startDate) / 60000 + outMins;
+        if (endTotalMins <= startTotalMins) {
+            endTotalMins += 24 * 60;
+        }
+
+        const cleanEndTotalMins = endTotalMins + 30; // +30 phút dọn giữa 2 ca
+
+        const addRangeToList = (fromMin, toMin, targetList) => {
+            const startIdx = Math.floor(fromMin / 30);
+            const endIdx = Math.ceil(toMin / 30);
+            for (let idx = startIdx; idx < endIdx; idx++) {
+                const slotDt = new Date(startDate.getTime() + idx * 30 * 60000);
+                const y = slotDt.getFullYear();
+                const m = slotDt.getMonth() + 1;
+                const d = slotDt.getDate();
+                const halfIdx = slotDt.getHours() * 2 + (slotDt.getMinutes() >= 30 ? 1 : 0);
+                targetList.push({
+                    monthKey: `${y}_${m}`,
+                    slotKey: `d${d}_s${halfIdx}`,
+                    label: formatHalfHourIndex(y, m, d, halfIdx)
+                });
+            }
+        };
+
+        addRangeToList(startTotalMins, endTotalMins, guestSlots);
+        addRangeToList(endTotalMins, cleanEndTotalMins, cleaningSlots);
+
+        const seen = new Set();
+        const allSlots = [];
+        [...guestSlots, ...cleaningSlots].forEach(s => {
+            const k = `${s.monthKey}:${s.slotKey}`;
+            if (!seen.has(k)) {
+                seen.add(k);
+                allSlots.push(s);
+            }
+        });
+
+        return { guestSlots, cleaningSlots, allSlots };
+    }
+
     function confirmAndProcessBooking() {
         const text = document.getElementById('pasteText').value.trim();
         if (!text) { alert("Vui lòng dán nội dung tin nhắn chốt phòng!"); return; }
@@ -620,15 +711,6 @@
     }
 
     function closeConfirmModal() { document.getElementById('confirmRoomModal').style.display = 'none'; }
-
-    function formatSlotLabel(monthKey, slotKey) {
-        const [year, month] = monthKey.split('_');
-        const match = slotKey.match(/^d(\d+)_h(\d+)$/);
-        if (!match) return `${slotKey} (${month}/${year})`;
-        const day = match[1].padStart(2, '0');
-        const hour = match[2].padStart(2, '0');
-        return `${hour}h ngày ${day}/${month}/${year}`;
-    }
 
     async function executeProcessedBooking() {
         closeConfirmModal();
@@ -656,76 +738,115 @@
         let filterMonth = parseInt(document.getElementById('custFilterMonth').value) || (now.getMonth() + 1);
         let filterYear = parseInt(document.getElementById('custFilterYear').value) || now.getFullYear();
 
-        let inHour = null, inDay = null, inMonth = filterMonth;
-        let outHour = null, outDay = null, outMonth = filterMonth;
-        let inHourMatch = checkin.match(/([0-9]{1,2})\s*h/i);
-        if (inHourMatch) inHour = parseInt(inHourMatch[1]);
-        let inDateMatch = checkin.match(/([0-9]{1,2})\s*\/\s*([0-9]{1,2})/);
-        if (inDateMatch) { inDay = parseInt(inDateMatch[1]); inMonth = parseInt(inDateMatch[2]); }
-        let outHourMatch = checkout.match(/([0-9]{1,2})\s*h/i);
-        if (outHourMatch) outHour = parseInt(outHourMatch[1]);
-        let outDateMatch = checkout.match(/([0-9]{1,2})\s*\/\s*([0-9]{1,2})/);
-        if (outDateMatch) { outDay = parseInt(outDateMatch[1]); outMonth = parseInt(outDateMatch[2]); }
+        const inMins = parseTimeToMinutes(checkin);
+        const outMins = parseTimeToMinutes(checkout);
+        const inDM = parseDayMonth(checkin, filterMonth);
+        const outDM = parseDayMonth(checkout, inDM.month);
+
+        const inHour = inMins !== null ? Math.floor(inMins / 60) : null;
+        const outHour = outMins !== null ? Math.ceil(outMins / 60) : null;
 
         if (totalBill === 0 && inHour !== null && outHour !== null) {
-            totalBill = calculatePrice(inHour, inDay, inMonth, outHour, outDay, outMonth, filterYear);
+            totalBill = calculatePrice(inHour, inDM.day, inDM.month, outHour, outDM.day, outDM.month, filterYear);
         }
 
-        let bookedSlots = [];
-        let scheduleUpdates = {};
-        if (inHour !== null && outHour !== null && inDay && inMonth) {
-            if (!outDay) outDay = (inHour > outHour) ? (inDay + 1) : inDay;
-            if (!outDay || (inDay === outDay && inMonth === outMonth)) {
-                let monthKey = `${filterYear}_${inMonth}`;
-                for (let h = inHour; h < outHour; h++) {
-                    let slotKey = `d${inDay}_h${h}`;
-                    scheduleUpdates[`rooms/${currentRoomId}/schedules/${monthKey}/${slotKey}`] = true;
-                    bookedSlots.push({ monthKey, slotKey });
-                }
-            } else {
-                let monthKeyIn = `${filterYear}_${inMonth}`;
-                for (let h = inHour; h <= 23; h++) {
-                    let slotKey = `d${inDay}_h${h}`;
-                    scheduleUpdates[`rooms/${currentRoomId}/schedules/${monthKeyIn}/${slotKey}`] = true;
-                    bookedSlots.push({ monthKey: monthKeyIn, slotKey });
-                }
-                let monthKeyOut = `${filterYear}_${outMonth}`;
-                for (let h = 0; h < outHour; h++) {
-                    let slotKey = `d${outDay}_h${h}`;
-                    scheduleUpdates[`rooms/${currentRoomId}/schedules/${monthKeyOut}/${slotKey}`] = true;
-                    bookedSlots.push({ monthKey: monthKeyOut, slotKey });
-                }
-            }
-        }
+        const { guestSlots, cleaningSlots, allSlots } = buildBookingHalfHourSlots(
+            inMins, inDM.day, inDM.month,
+            outMins, outDM.day, outDM.month,
+            filterYear
+        );
 
-        // KIỂM TRA TRÙNG LỊCH TRÊN FIREBASE TRƯỚC KHI LƯU
-        if (bookedSlots.length > 0) {
-            const uniqueMonthKeys = [...new Set(bookedSlots.map(s => s.monthKey))];
+        // KIỂM TRA TRÙNG LỊCH & KHOẢNG DỌN 30 PHÚT TRÊN CẢ LỊCH LƯỚI VÀ CÁC ĐƠN HIỆN CÓ TRONG PHÒNG
+        if (allSlots.length > 0) {
+            const uniqueMonthKeys = [...new Set(allSlots.map(s => s.monthKey))];
             const monthSnapshots = {};
             for (const mKey of uniqueMonthKeys) {
                 const snap = await db.ref(`rooms/${currentRoomId}/schedules/${mKey}`).once('value');
                 monthSnapshots[mKey] = snap.val() || {};
             }
 
-            const conflictingSlots = [];
-            for (const slot of bookedSlots) {
-                if (monthSnapshots[slot.monthKey] && monthSnapshots[slot.monthKey][slot.slotKey] === true) {
-                    conflictingSlots.push(formatSlotLabel(slot.monthKey, slot.slotKey));
-                }
-            }
+            // Thu thập các slot bận từ các đơn khách hiện có của phòng (kể cả đơn cũ chưa có bookedSlots)
+            const occupiedFromCustomers = new Set();
+            const cleaningFromCustomers = new Set();
+            Object.values(currentCustomers || {}).forEach(existingCust => {
+                const eInMins = parseTimeToMinutes(existingCust.checkin || '');
+                const eOutMins = parseTimeToMinutes(existingCust.checkout || '');
+                const eMonthKey = existingCust.monthKey || `${filterYear}_${filterMonth}`;
+                const [eYearStr, eMonthStr] = eMonthKey.split('_');
+                const eYear = parseInt(eYearStr, 10) || filterYear;
+                const eFallbackMonth = parseInt(eMonthStr, 10) || filterMonth;
+                const eInDM = parseDayMonth(existingCust.checkin || '', eFallbackMonth);
+                const eOutDM = parseDayMonth(existingCust.checkout || '', eInDM.month);
 
-            if (conflictingSlots.length > 0) {
+                const builtExisting = buildBookingHalfHourSlots(
+                    eInMins, eInDM.day, eInDM.month,
+                    eOutMins, eOutDM.day, eOutDM.month,
+                    eYear
+                );
+                builtExisting.guestSlots.forEach(s => occupiedFromCustomers.add(`${s.monthKey}:${s.slotKey}`));
+                builtExisting.cleaningSlots.forEach(s => cleaningFromCustomers.add(`${s.monthKey}:${s.slotKey}`));
+
+                if (Array.isArray(existingCust.bookedSlots)) {
+                    existingCust.bookedSlots.forEach(sl => {
+                        if (typeof sl === 'object' && sl.monthKey && sl.slotKey) {
+                            occupiedFromCustomers.add(`${sl.monthKey}:${sl.slotKey}`);
+                        }
+                    });
+                }
+            });
+
+            const busyConflicts = [];
+            const cleanGapConflicts = [];
+
+            const isSlotBusyInGrid = (mKey, sKey) => {
+                const data = monthSnapshots[mKey] || {};
+                if (data[sKey] === true) return true;
+                // Tương thích dữ liệu cũ lưu theo giờ d{ngày}_h{giờ}
+                const match = sKey.match(/^d(\d+)_s(\d+)$/);
+                if (match) {
+                    const legacyHourKey = `d${match[1]}_h${Math.floor(parseInt(match[2], 10) / 2)}`;
+                    if (data[legacyHourKey] === true) return true;
+                }
+                return false;
+            };
+
+            guestSlots.forEach(slot => {
+                const fullKey = `${slot.monthKey}:${slot.slotKey}`;
+                if (isSlotBusyInGrid(slot.monthKey, slot.slotKey) || occupiedFromCustomers.has(fullKey)) {
+                    busyConflicts.push(slot.label);
+                } else if (cleaningFromCustomers.has(fullKey)) {
+                    cleanGapConflicts.push(`${slot.label} (đang dọn 30p ca trước)`);
+                }
+            });
+
+            cleaningSlots.forEach(slot => {
+                const fullKey = `${slot.monthKey}:${slot.slotKey}`;
+                if (isSlotBusyInGrid(slot.monthKey, slot.slotKey) || occupiedFromCustomers.has(fullKey)) {
+                    cleanGapConflicts.push(`${slot.label} (sát giờ khách sau vào, chưa đủ 30p dọn)`);
+                }
+            });
+
+            if (busyConflicts.length > 0 || cleanGapConflicts.length > 0) {
                 const roomSelect = document.getElementById('globalRoomSelect');
                 const roomNameText = roomSelect.options[roomSelect.selectedIndex].text;
-                const shouldForceSave = confirm(
-                    `⚠️ PHÁT HIỆN TRÙNG LỊCH TẠI ${roomNameText}!\n\n` +
-                    `Các khung giờ đã có khách:\n- ${conflictingSlots.join('\n- ')}\n\n` +
-                    `Bấm OK nếu bạn vẫn muốn lưu đơn này, hoặc bấm Hủy để kiểm tra lại.`
-                );
+                let warnMsg = `⚠️ CẢNH BÁO LỊCH TẠI ${roomNameText}!\n\n`;
+                if (busyConflicts.length > 0) {
+                    warnMsg += `🔴 Trùng giờ đã có khách:\n- ${[...new Set(busyConflicts)].join('\n- ')}\n\n`;
+                }
+                if (cleanGapConflicts.length > 0) {
+                    warnMsg += `🟡 Không đủ 30 phút dọn giữa 2 ca:\n- ${[...new Set(cleanGapConflicts)].join('\n- ')}\n\n`;
+                }
+                warnMsg += `Bấm OK nếu bạn vẫn muốn lưu đơn này, hoặc bấm Hủy để chỉnh lại giờ.`;
+
+                const shouldForceSave = confirm(warnMsg);
                 if (!shouldForceSave) return;
             }
         }
 
+        let scheduleUpdates = {};
+        allSlots.forEach(slot => {
+            scheduleUpdates[`rooms/${currentRoomId}/schedules/${slot.monthKey}/${slot.slotKey}`] = true;
+        });
         if (Object.keys(scheduleUpdates).length > 0) db.ref().update(scheduleUpdates);
 
         const newBooking = {
@@ -733,12 +854,12 @@
             bookDate: todayStr,
             totalBill, paid,
             minibar: "", cleaner: "", note,
-            monthKey: `${filterYear}_${inMonth || filterMonth}`,
-            bookedSlots
+            monthKey: `${filterYear}_${inDM.month || filterMonth}`,
+            bookedSlots: allSlots.map(s => ({ monthKey: s.monthKey, slotKey: s.slotKey }))
         };
         db.ref(`rooms/${currentRoomId}/customers`).push(newBooking, (error) => {
             if (!error) {
-                alert(`✅ Đã thêm đơn của: ${name} thành công!`);
+                alert(`✅ Đã thêm đơn của: ${name} thành công (đã chừa 30p dọn giữa ca)!`);
                 document.getElementById('pasteText').value = "";
                 renderMonthlySchedule();
             }
@@ -766,7 +887,7 @@
         const year = parseInt(document.getElementById('selectYear').value);
         const daysInMonth = new Date(year, month, 0).getDate();
         const headerRow = document.getElementById('scheduleHeader');
-        headerRow.innerHTML = '<th class="time-col">Khung giờ</th>';
+        headerRow.innerHTML = '<th class="time-col">Khung giờ (30p)</th>';
         for (let day = 1; day <= daysInMonth; day++) {
             const dateObj = new Date(year, month - 1, day);
             headerRow.innerHTML += `<th>${dayNames[dateObj.getDay()]} (${day}/${month})</th>`;
@@ -776,25 +897,38 @@
         db.ref(`rooms/${currentRoomId}/schedules/${year}_${month}`).once('value', (snapshot) => {
             const savedData = snapshot.val() || {};
             tbody.innerHTML = "";
-            for (let h = 0; h < 24; h++) {
-                const timeStr = `${h.toString().padStart(2, '0')}h - ${h.toString().padStart(2, '0')}h59`;
+            for (let s = 0; s < 48; s++) {
+                const startMin = s * 30;
+                const endMin = startMin + 29;
+                const h1 = String(Math.floor(startMin / 60)).padStart(2, '0');
+                const m1 = String(startMin % 60).padStart(2, '0');
+                const h2 = String(Math.floor(endMin / 60)).padStart(2, '0');
+                const m2 = String(endMin % 60).padStart(2, '0');
+                const timeStr = `${h1}h${m1} - ${h2}h${m2}`;
                 let tr = document.createElement('tr');
                 tr.innerHTML = `<td class="time-col">${timeStr}</td>`;
                 for (let day = 1; day <= daysInMonth; day++) {
-                    const key = `d${day}_h${h}`;
-                    const isBusy = savedData[key] === true;
-                    tr.innerHTML += `<td><button class="status-btn ${isBusy ? 'btn-busy' : 'btn-free'}" onclick="toggleStatus(this, ${h}, ${day}, ${month})">${isBusy ? 'Đã có khách' : 'Trống'}</button></td>`;
+                    const key = `d${day}_s${s}`;
+                    const legacyKey = `d${day}_h${Math.floor(s / 2)}`;
+                    const isBusy = savedData[key] === true || savedData[legacyKey] === true;
+                    tr.innerHTML += `<td><button class="status-btn ${isBusy ? 'btn-busy' : 'btn-free'}" onclick="toggleStatus(this, ${s}, ${day}, ${month})">${isBusy ? 'Đã có khách' : 'Trống'}</button></td>`;
                 }
                 tbody.appendChild(tr);
             }
         });
     }
 
-    function toggleStatus(btn, hour, day, month) {
+    function toggleStatus(btn, slotIdx, day, month) {
         const year = parseInt(document.getElementById('selectYear').value);
-        const key = `d${day}_h${hour}`;
+        const key = `d${day}_s${slotIdx}`;
+        const legacyKey = `d${day}_h${Math.floor(slotIdx / 2)}`;
         const isCurrentlyFree = btn.classList.contains('btn-free');
-        db.ref(`rooms/${currentRoomId}/schedules/${year}_${month}/${key}`).set(isCurrentlyFree, (error) => {
+        const updates = {};
+        updates[`rooms/${currentRoomId}/schedules/${year}_${month}/${key}`] = isCurrentlyFree;
+        if (!isCurrentlyFree) {
+            updates[`rooms/${currentRoomId}/schedules/${year}_${month}/${legacyKey}`] = null;
+        }
+        db.ref().update(updates, (error) => {
             if (!error) {
                 btn.className = `status-btn ${isCurrentlyFree ? 'btn-busy' : 'btn-free'}`;
                 btn.innerText = isCurrentlyFree ? 'Đã có khách' : 'Trống';
