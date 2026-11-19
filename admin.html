@@ -124,15 +124,14 @@
         .room-target-highlight { background: #ffe3e8; color: var(--primary); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 15px; display: inline-block; margin-bottom: 15px; }
 
         /* CSS TỐI ƯU KHOẢNG TRỐNG & CUỘN NGANG CHO BẢNG SANY TRÊN ĐIỆN THOẠI */
-        .sany-table { min-width: 780px; } /* Đảm bảo bảng đủ rộng để không bị bóp chữ, cho phép vuốt ngang */
+        .sany-table { min-width: 780px; }
         .sany-table th { font-size: 12px !important; padding: 10px 8px !important; background: #ffe3e8 !important; white-space: nowrap; }
         .sany-table td { padding: 8px 6px !important; white-space: nowrap; }
         
-        /* Set chiều rộng tối thiểu rộng rãi cho từng cột Sany */
         .col-stt { width: 35px; }
         .col-name { width: 130px; }
-        .col-time { width: 150px; } /* Cột Check-in / Check-out rộng rãi */
-        .col-room { width: 60px; }  /* Phòng nhỏ gọn */
+        .col-time { width: 150px; }
+        .col-room { width: 60px; }
         .col-money { width: 90px; }
         .col-note { width: 140px; }
         .col-action { width: 65px; }
@@ -268,7 +267,7 @@
         </div>
     </div>
 
-    <!-- TAB 3: DANH SÁCH KHÁCH BOOK SANY (ĐÃ TĂNG ĐỘ RỘNG & HỖ TRỢ VUỐT NGANG) -->
+    <!-- TAB 3: DANH SÁCH KHÁCH BOOK SANY -->
     <div id="tabSanyCustomers" class="tab-content">
         <div class="filter-search-bar">
             <div class="filter-group">
@@ -622,6 +621,15 @@
 
     function closeConfirmModal() { document.getElementById('confirmRoomModal').style.display = 'none'; }
 
+    function formatSlotLabel(monthKey, slotKey) {
+        const [year, month] = monthKey.split('_');
+        const match = slotKey.match(/^d(\d+)_h(\d+)$/);
+        if (!match) return `${slotKey} (${month}/${year})`;
+        const day = match[1].padStart(2, '0');
+        const hour = match[2].padStart(2, '0');
+        return `${hour}h ngày ${day}/${month}/${year}`;
+    }
+
     async function executeProcessedBooking() {
         closeConfirmModal();
         const text = document.getElementById('pasteText').value.trim();
@@ -689,6 +697,35 @@
                 }
             }
         }
+
+        // KIỂM TRA TRÙNG LỊCH TRÊN FIREBASE TRƯỚC KHI LƯU
+        if (bookedSlots.length > 0) {
+            const uniqueMonthKeys = [...new Set(bookedSlots.map(s => s.monthKey))];
+            const monthSnapshots = {};
+            for (const mKey of uniqueMonthKeys) {
+                const snap = await db.ref(`rooms/${currentRoomId}/schedules/${mKey}`).once('value');
+                monthSnapshots[mKey] = snap.val() || {};
+            }
+
+            const conflictingSlots = [];
+            for (const slot of bookedSlots) {
+                if (monthSnapshots[slot.monthKey] && monthSnapshots[slot.monthKey][slot.slotKey] === true) {
+                    conflictingSlots.push(formatSlotLabel(slot.monthKey, slot.slotKey));
+                }
+            }
+
+            if (conflictingSlots.length > 0) {
+                const roomSelect = document.getElementById('globalRoomSelect');
+                const roomNameText = roomSelect.options[roomSelect.selectedIndex].text;
+                const shouldForceSave = confirm(
+                    `⚠️ PHÁT HIỆN TRÙNG LỊCH TẠI ${roomNameText}!\n\n` +
+                    `Các khung giờ đã có khách:\n- ${conflictingSlots.join('\n- ')}\n\n` +
+                    `Bấm OK nếu bạn vẫn muốn lưu đơn này, hoặc bấm Hủy để kiểm tra lại.`
+                );
+                if (!shouldForceSave) return;
+            }
+        }
+
         if (Object.keys(scheduleUpdates).length > 0) db.ref().update(scheduleUpdates);
 
         const newBooking = {
@@ -860,7 +897,6 @@
         });
     }
 
-    // --- LOGIC TAB 3: SANY (CÁC Ô RỘNG RÃI, VUỐT NGANG THẢ GA KHÔNG LO MẤT CHỮ) ---
     function addNewSanyRow() {
         const month = parseInt(document.getElementById('sanyFilterMonth').value);
         const year = parseInt(document.getElementById('sanyFilterYear').value);
