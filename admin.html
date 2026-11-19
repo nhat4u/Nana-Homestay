@@ -582,7 +582,6 @@
         return (num / 1000) + "k";
     }
 
-    // Chuyển chuỗi giờ như "12h30", "18h", "16h30" thành số phút từ 00:00 (0..1440)
     function parseTimeToMinutes(str) {
         if (!str) return null;
         const m = str.match(/([0-9]{1,2})\s*(?:h|:|giờ)\s*([0-9]{1,2})?/i);
@@ -593,7 +592,6 @@
         return h * 60 + min;
     }
 
-    // Chuyển ngày/tháng (VD: "19/11" hoặc "(19/11)") thành { day, month }
     function parseDayMonth(str, fallbackMonth) {
         if (!str) return { day: null, month: fallbackMonth };
         const m = str.match(/\(?([0-9]{1,2})\s*\/\s*([0-9]{1,2})\)?/);
@@ -601,9 +599,18 @@
         return { day: parseInt(m[1], 10), month: parseInt(m[2], 10) };
     }
 
-    // Chuyển phút trong ngày thành mốc 30 phút (0..47)
-    function minutesToHalfHourIndex(mins) {
-        return Math.floor(Math.max(0, Math.min(1439, mins)) / 30);
+    function toAbsoluteMinutes(year, month, day, minsOfDay) {
+        const dt = new Date(year, month - 1, day, 0, 0, 0, 0);
+        return Math.floor(dt.getTime() / 60000) + minsOfDay;
+    }
+
+    function formatAbsMinutes(absMins) {
+        const dt = new Date(absMins * 60000);
+        const dStr = String(dt.getDate()).padStart(2, '0');
+        const mStr = String(dt.getMonth() + 1).padStart(2, '0');
+        const hStr = String(dt.getHours()).padStart(2, '0');
+        const minStr = String(dt.getMinutes()).padStart(2, '0');
+        return `${hStr}h${minStr} (${dStr}/${mStr})`;
     }
 
     function formatHalfHourIndex(year, month, day, idx) {
@@ -645,9 +652,6 @@
         return price > rates.fullday ? rates.fullday : price;
     }
 
-    // Tạo danh sách các ô 30p của một đơn:
-    // - guestSlots: khoảng khách đang ở [inMins, outMins)
-    // - cleaningSlots: khoảng đệm dọn 30 phút sau check-out [outMins, outMins + 30)
     function buildBookingHalfHourSlots(inMins, inDay, inMonth, outMins, outDay, outMonth, year) {
         const guestSlots = [];
         const cleaningSlots = [];
@@ -666,7 +670,7 @@
             endTotalMins += 24 * 60;
         }
 
-        const cleanEndTotalMins = endTotalMins + 30; // +30 phút dọn giữa 2 ca
+        const cleanEndTotalMins = endTotalMins + 30;
 
         const addRangeToList = (fromMin, toMin, targetList) => {
             const startIdx = Math.floor(fromMin / 30);
@@ -750,79 +754,54 @@
             totalBill = calculatePrice(inHour, inDM.day, inDM.month, outHour, outDM.day, outDM.month, filterYear);
         }
 
-        const { guestSlots, cleaningSlots, allSlots } = buildBookingHalfHourSlots(
+        const { allSlots } = buildBookingHalfHourSlots(
             inMins, inDM.day, inDM.month,
             outMins, outDM.day, outDM.month,
             filterYear
         );
 
-        // KIỂM TRA TRÙNG LỊCH & KHOẢNG DỌN 30 PHÚT TRÊN CẢ LỊCH LƯỚI VÀ CÁC ĐƠN HIỆN CÓ TRONG PHÒNG
-        if (allSlots.length > 0) {
-            const uniqueMonthKeys = [...new Set(allSlots.map(s => s.monthKey))];
-            const monthSnapshots = {};
-            for (const mKey of uniqueMonthKeys) {
-                const snap = await db.ref(`rooms/${currentRoomId}/schedules/${mKey}`).once('value');
-                monthSnapshots[mKey] = snap.val() || {};
-            }
+        if (inMins !== null && outMins !== null && inDM.day && inDM.month) {
+            const outDayActual = outDM.day || inDM.day;
+            const outMonthActual = outDM.month || inDM.month;
+            let newStartAbs = toAbsoluteMinutes(filterYear, inDM.month, inDM.day, inMins);
+            let newEndAbs = toAbsoluteMinutes(filterYear, outMonthActual, outDayActual, outMins);
+            if (newEndAbs <= newStartAbs) newEndAbs += 24 * 60;
 
-            // Thu thập các slot bận từ các đơn khách hiện có của phòng (kể cả đơn cũ chưa có bookedSlots)
-            const occupiedFromCustomers = new Set();
-            const cleaningFromCustomers = new Set();
+            const busyConflicts = [];
+            const cleanGapConflicts = [];
+
             Object.values(currentCustomers || {}).forEach(existingCust => {
                 const eInMins = parseTimeToMinutes(existingCust.checkin || '');
                 const eOutMins = parseTimeToMinutes(existingCust.checkout || '');
+                if (eInMins === null || eOutMins === null) return;
+
                 const eMonthKey = existingCust.monthKey || `${filterYear}_${filterMonth}`;
                 const [eYearStr, eMonthStr] = eMonthKey.split('_');
                 const eYear = parseInt(eYearStr, 10) || filterYear;
                 const eFallbackMonth = parseInt(eMonthStr, 10) || filterMonth;
                 const eInDM = parseDayMonth(existingCust.checkin || '', eFallbackMonth);
                 const eOutDM = parseDayMonth(existingCust.checkout || '', eInDM.month);
+                if (!eInDM.day || !eInDM.month) return;
 
-                const builtExisting = buildBookingHalfHourSlots(
-                    eInMins, eInDM.day, eInDM.month,
-                    eOutMins, eOutDM.day, eOutDM.month,
-                    eYear
-                );
-                builtExisting.guestSlots.forEach(s => occupiedFromCustomers.add(`${s.monthKey}:${s.slotKey}`));
-                builtExisting.cleaningSlots.forEach(s => cleaningFromCustomers.add(`${s.monthKey}:${s.slotKey}`));
+                const oldStartAbs = toAbsoluteMinutes(eYear, eInDM.month, eInDM.day, eInMins);
+                let oldEndAbs = toAbsoluteMinutes(eYear, eOutDM.month || eInDM.month, eOutDM.day || eInDM.day, eOutMins);
+                if (oldEndAbs <= oldStartAbs) oldEndAbs += 24 * 60;
 
-                if (Array.isArray(existingCust.bookedSlots)) {
-                    existingCust.bookedSlots.forEach(sl => {
-                        if (typeof sl === 'object' && sl.monthKey && sl.slotKey) {
-                            occupiedFromCustomers.add(`${sl.monthKey}:${sl.slotKey}`);
-                        }
-                    });
+                if (newStartAbs < oldEndAbs && newEndAbs > oldStartAbs) {
+                    busyConflicts.push(`${existingCust.name || 'Khách'} (${formatAbsMinutes(oldStartAbs)} - ${formatAbsMinutes(oldEndAbs)})`);
+                    return;
                 }
-            });
 
-            const busyConflicts = [];
-            const cleanGapConflicts = [];
-
-            const isSlotBusyInGrid = (mKey, sKey) => {
-                const data = monthSnapshots[mKey] || {};
-                if (data[sKey] === true) return true;
-                // Tương thích dữ liệu cũ lưu theo giờ d{ngày}_h{giờ}
-                const match = sKey.match(/^d(\d+)_s(\d+)$/);
-                if (match) {
-                    const legacyHourKey = `d${match[1]}_h${Math.floor(parseInt(match[2], 10) / 2)}`;
-                    if (data[legacyHourKey] === true) return true;
+                if (newStartAbs >= oldEndAbs && (newStartAbs - oldEndAbs) < 30) {
+                    cleanGapConflicts.push(
+                        `Đơn mới vào ${formatAbsMinutes(newStartAbs)}, chỉ cách giờ ${existingCust.name || 'khách trước'} ra ${formatAbsMinutes(oldEndAbs)} (${newStartAbs - oldEndAbs}p < 30p dọn)`
+                    );
                 }
-                return false;
-            };
 
-            guestSlots.forEach(slot => {
-                const fullKey = `${slot.monthKey}:${slot.slotKey}`;
-                if (isSlotBusyInGrid(slot.monthKey, slot.slotKey) || occupiedFromCustomers.has(fullKey)) {
-                    busyConflicts.push(slot.label);
-                } else if (cleaningFromCustomers.has(fullKey)) {
-                    cleanGapConflicts.push(`${slot.label} (đang dọn 30p ca trước)`);
-                }
-            });
-
-            cleaningSlots.forEach(slot => {
-                const fullKey = `${slot.monthKey}:${slot.slotKey}`;
-                if (isSlotBusyInGrid(slot.monthKey, slot.slotKey) || occupiedFromCustomers.has(fullKey)) {
-                    cleanGapConflicts.push(`${slot.label} (sát giờ khách sau vào, chưa đủ 30p dọn)`);
+                if (oldStartAbs >= newEndAbs && (oldStartAbs - newEndAbs) < 30) {
+                    cleanGapConflicts.push(
+                        `Đơn mới ra ${formatAbsMinutes(newEndAbs)}, chỉ cách giờ ${existingCust.name || 'khách sau'} vào ${formatAbsMinutes(oldStartAbs)} (${oldStartAbs - newEndAbs}p < 30p dọn)`
+                    );
                 }
             });
 
@@ -859,7 +838,7 @@
         };
         db.ref(`rooms/${currentRoomId}/customers`).push(newBooking, (error) => {
             if (!error) {
-                alert(`✅ Đã thêm đơn của: ${name} thành công (đã chừa 30p dọn giữa ca)!`);
+                alert(`✅ Đã thêm đơn của: ${name} thành công!`);
                 document.getElementById('pasteText').value = "";
                 renderMonthlySchedule();
             }
