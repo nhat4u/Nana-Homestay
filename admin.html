@@ -157,6 +157,7 @@
         <select id="globalRoomSelect" onchange="onRoomChanged()">
             <optgroup label="Cơ sở 1">
                 <option value="cs1_p101" selected>Cơ sở 1 - P101</option>
+                <option value="cs1_p601">Cơ sở 1 - Phòng 601</option>
             </optgroup>
             <optgroup label="Cơ sở 2">
                 <option value="cs2_p205">Cơ sở 2 - Phòng 205</option>
@@ -1145,7 +1146,12 @@
         const month = parseInt(document.getElementById('allFilterMonth').value);
         const year = parseInt(document.getElementById('allFilterYear').value);
         const targetMonthKey = `${year}_${month}`;
-        const roomConfigs = [{ id: "cs1_p101", name: "Cơ sở 1 - P101" }, { id: "cs2_p205", name: "Cơ sở 2 - Phòng 205" }, { id: "cs2_p305", name: "Cơ sở 2 - Phòng 305" }];
+        const roomConfigs = [
+            { id: "cs1_p101", name: "Cơ sở 1 - P101" },
+            { id: "cs1_p601", name: "Cơ sở 1 - Phòng 601" },
+            { id: "cs2_p205", name: "Cơ sở 2 - Phòng 205" },
+            { id: "cs2_p305", name: "Cơ sở 2 - Phòng 305" }
+        ];
         let summaryBody = document.getElementById('allRoomsSummaryBody');
         if (!summaryBody) return;
         let grandTotalIncome = 0, grandTotalExpense = 0, htmlContent = "";
