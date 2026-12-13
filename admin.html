@@ -122,24 +122,6 @@
         .confirm-card h3 { color: #d93025; margin-bottom: 10px; font-size: 16px; }
         .confirm-card p { font-size: 13px; color: #555; margin-bottom: 15px; line-height: 1.5; }
         .room-target-highlight { background: #ffe3e8; color: var(--primary); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 15px; display: inline-block; margin-bottom: 15px; }
-
-        /* CSS TỐI ƯU KHOẢNG TRỐNG & CUỘN NGANG CHO BẢNG SANY TRÊN ĐIỆN THOẠI */
-        .sany-table { min-width: 780px; }
-        .sany-table th { font-size: 12px !important; padding: 10px 8px !important; background: #ffe3e8 !important; white-space: nowrap; }
-        .sany-table td { padding: 8px 6px !important; white-space: nowrap; }
-        
-        .col-stt { width: 35px; }
-        .col-name { width: 130px; }
-        .col-time { width: 150px; }
-        .col-room { width: 60px; }
-        .col-money { width: 90px; }
-        .col-note { width: 140px; }
-        .col-action { width: 65px; }
-
-        .sany-big-input { font-size: 14px !important; font-weight: 700 !important; color: #2e7d32; padding: 8px 6px !important; width: 100% !important; min-width: 135px; }
-        .sany-trans-input { font-size: 14px !important; font-weight: 700 !important; color: #1565c0 !important; background: #f0f7ff !important; border-radius: 4px; padding: 8px 6px !important; width: 100% !important; min-width: 85px; }
-        .sany-room-input { font-size: 12px !important; width: 100% !important; text-align: center !important; font-weight: 600; }
-        .sany-name-input { font-size: 13px !important; font-weight: 700 !important; width: 100% !important; min-width: 110px; }
     </style>
 
     <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
@@ -163,16 +145,19 @@
                 <option value="cs2_p205">Cơ sở 2 - Phòng 205</option>
                 <option value="cs2_p305">Cơ sở 2 - Phòng 305</option>
             </optgroup>
+            <optgroup label="Cơ sở 3">
+                <option value="cs3_p201">Cơ sở 3 - Phòng 201</option>
+                <option value="cs3_p301">Cơ sở 3 - Phòng 301</option>
+            </optgroup>
         </select>
     </div>
 
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab(event, 'tabSchedule')">📅 1. Quản Lý Lịch </button>
+        <button class="tab-btn active" onclick="switchTab(event, 'tabSchedule')">📅 1. Quản Lý Lịch</button>
         <button class="tab-btn" onclick="switchTab(event, 'tabCustomers')">👥 2. Danh Sách Khách Book</button>
-        <button class="tab-btn" onclick="switchTab(event, 'tabSanyCustomers')">🎀 3. Danh Sách Khách Book Sany</button>
-        <button class="tab-btn" onclick="switchTab(event, 'tabStats')">💰 4. Thống Kê Thu Chi (Phòng)</button>
-        <button class="tab-btn" onclick="switchTab(event, 'tabAllRoomsSummary')">📊 5. Tổng Doanh Thu & Chi Tổng</button>
-        <button class="tab-btn" onclick="switchTab(event, 'tabHomeView')">🧹 6. Quản Lý Dọn Dẹp</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tabStats')">💰 3. Thống Kê Thu Chi (Phòng)</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tabAllRoomsSummary')">📊 4. Tổng Doanh Thu & Chi Tổng</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tabHomeView')">🧹 5. Quản Lý Dọn Dẹp</button>
     </div>
 
     <!-- TAB 1 -->
@@ -268,62 +253,7 @@
         </div>
     </div>
 
-    <!-- TAB 3: DANH SÁCH KHÁCH BOOK SANY -->
-    <div id="tabSanyCustomers" class="tab-content">
-        <div class="filter-search-bar">
-            <div class="filter-group">
-                <label for="sanyFilterMonth">📅 Lọc xem Tháng:</label>
-                <select id="sanyFilterMonth" onchange="renderSanyCustomerTable()">
-                    <option value="9">Tháng 9</option>
-                    <option value="10">Tháng 10</option>
-                    <option value="11">Tháng 11</option>
-                    <option value="12" selected>Tháng 12</option>
-                    <option value="1">Tháng 1</option>
-                    <option value="2">Tháng 2</option>
-                </select>
-                <select id="sanyFilterYear" onchange="renderSanyCustomerTable()">
-                    <option value="2026" selected>2026</option>
-                    <option value="2027">2027</option>
-                </select>
-            </div>
-            <div class="search-box">
-                <input type="text" id="sanySearchInput" placeholder="🔍 Tìm tên khách, số phòng..." oninput="renderSanyCustomerTable()">
-            </div>
-        </div>
-        <div class="table-container">
-            <table class="cust-table sany-table">
-                <thead>
-                    <tr>
-                        <th class="col-stt">STT</th>
-                        <th class="col-name">Tên khách</th>
-                        <th class="col-time">Check-in</th>
-                        <th class="col-time">Check-out</th>
-                        <th class="col-room">Phòng</th>
-                        <th class="col-money">Tổng bill</th>
-                        <th class="col-money">Đã CK</th>
-                        <th class="col-money">Còn lại</th>
-                        <th class="col-money">Sany</th>
-                        <th class="col-note">Ghi chú</th>
-                        <th class="col-action">Xóa</th>
-                    </tr>
-                </thead>
-                <tbody id="sanyCustomerBody"></tbody>
-                <tfoot>
-                    <tr class="row-total-summary">
-                        <td colspan="5" style="font-size: 14px; text-align: center;">Tổng cộng Sany</td>
-                        <td class="txt-red-summary" id="sanySumTotalBill">0k</td>
-                        <td class="txt-red-summary" id="sanySumPaid">0k</td>
-                        <td class="txt-red-summary" id="sanySumRemaining">0k</td>
-                        <td class="txt-red-summary" id="sanySumTransferred" style="color: #1565c0;">0k</td>
-                        <td colspan="2"></td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
-        <button class="btn-add-row" onclick="addNewSanyRow()">➕ Thêm hàng mới</button>
-    </div>
-
-    <!-- TAB 4 -->
+    <!-- TAB 3 -->
     <div id="tabStats" class="tab-content">
         <div class="month-picker-box">
             <label for="statFilterMonth">📅 Xem Thống Kê Tháng:</label>
@@ -346,7 +276,7 @@
             <div class="stat-card"><h3>DOANH THU THỰC TẾ</h3><div class="val" style="color: var(--primary);" id="statNetProfit">0k</div></div>
         </div>
         <div class="expense-section">
-            <div class="expense-header-title" id="expenseTitleText">Chi phí phát sinh T11</div>
+            <div class="expense-header-title" id="expenseTitleText">Chi phí phát sinh T12</div>
             <div class="table-container">
                 <table class="expense-table">
                     <thead>
@@ -369,7 +299,7 @@
         </div>
     </div>
 
-    <!-- TAB 5 -->
+    <!-- TAB 4 -->
     <div id="tabAllRoomsSummary" class="tab-content">
         <div class="month-picker-box">
             <label for="allFilterMonth">📅 Chọn Tháng Tổng Kết:</label>
@@ -409,7 +339,7 @@
         </div>
     </div>
 
-    <!-- TAB 6: QUẢN LÝ DỌN DẸP -->
+    <!-- TAB 5: QUẢN LÝ DỌN DẸP -->
     <div id="tabHomeView" class="tab-content">
         <div class="admin-clean-container">
             <h3 style="color: var(--primary); text-align: center; margin-bottom: 12px; font-size: 16px;">🧹 Quản Lý & Ghi Chú Dọn Phòng (Cơ sở 2)</h3>
@@ -487,7 +417,6 @@
     let currentRoomId = "cs1_p101";
     let allRoomsDataCache = {};
     let currentCustomers = {};
-    let sanyCustomersCache = {};
     let customersListener = null;
 
     const cs2Rooms = [
@@ -499,7 +428,6 @@
         await checkAndMigrateOldData();
         initRoomDataListeners();
         listenToAllRoomsFirebase();
-        listenToSanyCustomers();
 
         const today = new Date();
         const yyyy = today.getFullYear();
@@ -548,13 +476,6 @@
         });
     }
 
-    function listenToSanyCustomers() {
-        db.ref('sany_customers').on('value', (snapshot) => {
-            sanyCustomersCache = snapshot.val() || {};
-            renderSanyCustomerTable();
-        });
-    }
-
     function onRoomChanged() { initRoomDataListeners(); }
 
     function switchTab(event, tabId) {
@@ -563,7 +484,6 @@
         event.target.classList.add('active');
         document.getElementById(tabId).classList.add('active');
 
-        if (tabId === 'tabSanyCustomers') renderSanyCustomerTable();
         if (tabId === 'tabStats') renderStatsAndExpenses();
         if (tabId === 'tabAllRoomsSummary') renderAllRoomsSummary();
         if (tabId === 'tabHomeView') renderAdminCleaningTasks();
@@ -1011,87 +931,6 @@
         });
     }
 
-    function addNewSanyRow() {
-        const month = parseInt(document.getElementById('sanyFilterMonth').value);
-        const year = parseInt(document.getElementById('sanyFilterYear').value);
-        db.ref('sany_customers').push({
-            name: "",
-            checkin: "",
-            checkout: "",
-            roomNumber: "",
-            totalBillStr: "",
-            totalBill: 0,
-            paidStr: "",
-            paid: 0,
-            sanyPaidStr: "",
-            sanyPaid: 0,
-            note: "",
-            monthKey: `${year}_${month}`
-        });
-    }
-
-    function updateSanyCell(key, field, value) {
-        if (field === 'totalBillStr') {
-            db.ref(`sany_customers/${key}`).update({ totalBillStr: value, totalBill: parseMoneyInput(value) });
-        } else if (field === 'paidStr') {
-            db.ref(`sany_customers/${key}`).update({ paidStr: value, paid: parseMoneyInput(value) });
-        } else if (field === 'sanyPaidStr') {
-            db.ref(`sany_customers/${key}`).update({ sanyPaidStr: value, sanyPaid: parseMoneyInput(value) });
-        } else {
-            db.ref(`sany_customers/${key}/${field}`).set(value);
-        }
-    }
-
-    function deleteSanyCustomer(key) { if (confirm("Xóa khách này?")) db.ref(`sany_customers/${key}`).remove(); }
-
-    function renderSanyCustomerTable() {
-        const tbody = document.getElementById('sanyCustomerBody');
-        if (!tbody) return;
-        tbody.innerHTML = "";
-        const selectedMonth = parseInt(document.getElementById('sanyFilterMonth').value);
-        const selectedYear = parseInt(document.getElementById('sanyFilterYear').value);
-        const targetMonthKey = `${selectedYear}_${selectedMonth}`;
-        const searchQuery = document.getElementById('sanySearchInput').value.toLowerCase().trim();
-        let sumBill = 0, sumPaid = 0, sumRemaining = 0, sumSanyPaid = 0, count = 0;
-
-        Object.keys(sanyCustomersCache).forEach(key => {
-            const item = sanyCustomersCache[key];
-            if ((item.monthKey || "2026_11") !== targetMonthKey) return;
-            if (searchQuery !== "" && !Object.values(item).some(val => (val || "").toString().toLowerCase().includes(searchQuery))) return;
-            count++;
-            let billVal = parseMoneyInput(item.totalBillStr || item.totalBill);
-            let paidVal = parseMoneyInput(item.paidStr || item.paid);
-            let remainingVal = billVal - paidVal;
-            let sanyPaidVal = parseMoneyInput(item.sanyPaidStr || item.sanyPaid);
-
-            sumBill += billVal;
-            sumPaid += paidVal;
-            sumRemaining += remainingVal;
-            sumSanyPaid += sanyPaidVal;
-
-            let displayRoom = item.roomNumber !== undefined ? item.roomNumber : (item.bookDate || '');
-
-            tbody.innerHTML += `
-                <tr>
-                    <td class="col-stt"><b>${count}</b></td>
-                    <td class="col-name"><input type="text" class="exp-tbl-input left-align sany-name-input" value="${item.name || ''}" placeholder="Tên khách..." onchange="updateSanyCell('${key}', 'name', this.value)"></td>
-                    <td class="col-time"><input type="text" class="exp-tbl-input sany-big-input" value="${item.checkin || ''}" placeholder="Check-in..." onchange="updateSanyCell('${key}', 'checkin', this.value)"></td>
-                    <td class="col-time"><input type="text" class="exp-tbl-input sany-big-input" value="${item.checkout || ''}" placeholder="Check-out..." onchange="updateSanyCell('${key}', 'checkout', this.value)"></td>
-                    <td class="col-room"><input type="text" class="exp-tbl-input sany-room-input" value="${displayRoom}" placeholder="Phòng" onchange="updateSanyCell('${key}', 'roomNumber', this.value)"></td>
-                    <td class="col-money"><input type="text" class="exp-tbl-input" value="${item.totalBillStr || (billVal ? formatK(billVal) : '')}" placeholder="0k" onchange="updateSanyCell('${key}', 'totalBillStr', this.value)"></td>
-                    <td class="col-money"><input type="text" class="exp-tbl-input sany-big-input" value="${item.paidStr || (paidVal ? formatK(paidVal) : '')}" placeholder="0k" onchange="updateSanyCell('${key}', 'paidStr', this.value)"></td>
-                    <td class="col-money" style="font-weight: 700; color: ${remainingVal > 0 ? '#c62828' : '#2e7d32'};">${formatK(remainingVal)}</td>
-                    <td class="col-money"><input type="text" class="exp-tbl-input sany-trans-input" value="${item.sanyPaidStr || (sanyPaidVal ? formatK(sanyPaidVal) : '')}" placeholder="0k" onchange="updateSanyCell('${key}', 'sanyPaidStr', this.value)"></td>
-                    <td class="col-note"><input type="text" class="exp-tbl-input left-align" value="${item.note || ''}" placeholder="Ghi chú..." onchange="updateSanyCell('${key}', 'note', this.value)"></td>
-                    <td class="col-action"><button class="btn-del-cust" onclick="deleteSanyCustomer('${key}')">Xóa</button></td>
-                </tr>`;
-        });
-        document.getElementById('sanySumTotalBill').innerText = formatK(sumBill);
-        document.getElementById('sanySumPaid').innerText = formatK(sumPaid);
-        document.getElementById('sanySumRemaining').innerText = formatK(sumRemaining);
-        document.getElementById('sanySumTransferred').innerText = formatK(sumSanyPaid);
-    }
-
     function addNewExpenseRow() {
         const month = parseInt(document.getElementById('statFilterMonth').value);
         const year = parseInt(document.getElementById('statFilterYear').value);
@@ -1150,7 +989,9 @@
             { id: "cs1_p101", name: "Cơ sở 1 - P101" },
             { id: "cs1_p601", name: "Cơ sở 1 - Phòng 601" },
             { id: "cs2_p205", name: "Cơ sở 2 - Phòng 205" },
-            { id: "cs2_p305", name: "Cơ sở 2 - Phòng 305" }
+            { id: "cs2_p305", name: "Cơ sở 2 - Phòng 305" },
+            { id: "cs3_p201", name: "Cơ sở 3 - Phòng 201" },
+            { id: "cs3_p301", name: "Cơ sở 3 - Phòng 301" }
         ];
         let summaryBody = document.getElementById('allRoomsSummaryBody');
         if (!summaryBody) return;
