@@ -608,133 +608,122 @@
     }
 
     function computeRoomFreeSlotsForDate(roomId, year, month, day, cleanBufferMins = 30) {
-    const roomData = allRoomsDataCache[roomId] || {};
-    const customersObj = roomData.customers || {};
+        const roomData = allRoomsDataCache[roomId] || {};
+        const customersObj = roomData.customers || {};
 
-    const dayStartAbs = toAbsoluteMinutes(year, month, day, 0);
-    const dayEndAbs = toAbsoluteMinutes(year, month, day, 24 * 60);
-    const nextMorning10Abs = toAbsoluteMinutes(year, month, day, 24 * 60 + 10 * 60);
-    const night22Abs = toAbsoluteMinutes(year, month, day, 22 * 60);
+        const dayStartAbs = toAbsoluteMinutes(year, month, day, 0);
+        const dayEndAbs = toAbsoluteMinutes(year, month, day, 24 * 60);
+        const night22Abs = toAbsoluteMinutes(year, month, day, 22 * 60);
+        const nextMorning10Abs = toAbsoluteMinutes(year, month, day, 24 * 60 + 10 * 60);
 
-    const busyIntervals = [];
-    const dayBookingsSummary = [];
-    let hasBookingStartingAfterDay = false;
+        const bookings = [];
+        const dayBookingsSummary = [];
 
-    Object.values(customersObj).forEach(cust => {
-        const inMins = parseTimeToMinutes(cust.checkin || '');
-        const outMins = parseTimeToMinutes(cust.checkout || '');
-        if (inMins === null || outMins === null) return;
+        Object.values(customersObj).forEach(cust => {
+            const inMins = parseTimeToMinutes(cust.checkin || '');
+            const outMins = parseTimeToMinutes(cust.checkout || '');
+            if (inMins === null || outMins === null) return;
 
-        const mKey = cust.monthKey || `${year}_${month}`;
-        const [yStr, mStr] = mKey.split('_');
-        const cYear = parseInt(yStr, 10) || year;
-        const cFallbackMonth = parseInt(mStr, 10) || month;
+            const mKey = cust.monthKey || `${year}_${month}`;
+            const [yStr, mStr] = mKey.split('_');
+            const cYear = parseInt(yStr, 10) || year;
+            const cFallbackMonth = parseInt(mStr, 10) || month;
 
-        const inDM = parseDayMonth(cust.checkin || '', cFallbackMonth);
-        const outDM = parseDayMonth(cust.checkout || '', inDM.month);
-        if (!inDM.day || !inDM.month) return;
+            const inDM = parseDayMonth(cust.checkin || '', cFallbackMonth);
+            const outDM = parseDayMonth(cust.checkout || '', inDM.month);
+            if (!inDM.day || !inDM.month) return;
 
-        const startAbs = toAbsoluteMinutes(cYear, inDM.month, inDM.day, inMins);
-        let endAbs = toAbsoluteMinutes(cYear, outDM.month || inDM.month, outDM.day || inDM.day, outMins);
-        if (endAbs <= startAbs) endAbs += 24 * 60;
+            const startAbs = toAbsoluteMinutes(cYear, inDM.month, inDM.day, inMins);
+            let endAbs = toAbsoluteMinutes(cYear, outDM.month || inDM.month, outDM.day || inDM.day, outMins);
+            if (endAbs <= startAbs) endAbs += 24 * 60;
 
-        // Buffer 30p dọn sau giờ check-out
-        const busyStart = startAbs;
-        const busyEnd = endAbs + cleanBufferMins;
-
-        if (busyEnd > dayStartAbs && busyStart < nextMorning10Abs) {
-            busyIntervals.push({
-                start: Math.max(dayStartAbs, busyStart),
-                end: Math.min(nextMorning10Abs, busyEnd)
+            bookings.push({
+                start: startAbs,
+                end: endAbs,
+                busyStart: startAbs,
+                busyEnd: endAbs + cleanBufferMins
             });
+
+            const touchesTargetDay =
+                (inDM.day === day && inDM.month === month) ||
+                (startAbs < dayEndAbs && endAbs > dayStartAbs);
+
+            if (touchesTargetDay) {
+                dayBookingsSummary.push(`${cust.name || 'Khách'} (${cust.checkin || '?'} - ${cust.checkout || '?'})`);
+            }
+        });
+
+        const busyMerged = [];
+        bookings
+            .filter(b => b.busyEnd > dayStartAbs && b.busyStart < nextMorning10Abs)
+            .sort((a, b) => a.busyStart - b.busyStart)
+            .forEach(b => {
+                const s = Math.max(dayStartAbs, b.busyStart);
+                const e = Math.min(nextMorning10Abs, b.busyEnd);
+                if (e <= s) return;
+                if (!busyMerged.length || s > busyMerged[busyMerged.length - 1].end) {
+                    busyMerged.push({ start: s, end: e });
+                } else {
+                    busyMerged[busyMerged.length - 1].end = Math.max(busyMerged[busyMerged.length - 1].end, e);
+                }
+            });
+
+        const freeRaw = [];
+        let cursor = dayStartAbs;
+        busyMerged.forEach(b => {
+            if (b.start > cursor) freeRaw.push({ start: cursor, end: b.start });
+            cursor = Math.max(cursor, b.end);
+        });
+        if (cursor < nextMorning10Abs) freeRaw.push({ start: cursor, end: nextMorning10Abs });
+
+        if (freeRaw.length === 1 && freeRaw[0].start === dayStartAbs && freeRaw[0].end === nextMorning10Abs) {
+            return {
+                segments: [{ text: "Trống cả ngày & qua đêm", type: "full" }],
+                hasOvernightFree: true,
+                dayBookingsSummary
+            };
         }
 
-        if (startAbs >= dayEndAbs) {
-            hasBookingStartingAfterDay = true;
-        }
+        const segments = [];
+        let hasOvernightFree = false;
+        const hasAnyCheckoutInDay = bookings.some(b => b.end > dayStartAbs && b.end <= dayEndAbs);
 
-        const touchesTargetDay =
-            (inDM.day === day && inDM.month === month) ||
-            (startAbs < dayEndAbs && endAbs > dayStartAbs);
+        freeRaw.forEach(iv => {
+            let s = iv.start;
+            let e = iv.end;
 
-        if (touchesTargetDay) {
-            dayBookingsSummary.push(`${cust.name || 'Khách'} (${cust.checkin || '?'} - ${cust.checkout || '?'})`);
-        }
-    });
+            if (s <= night22Abs && e >= nextMorning10Abs) {
+                hasOvernightFree = true;
+                segments.push({ text: "Trống qua đêm (22h - 10h hôm sau)", type: "overnight" });
+                e = night22Abs;
+            }
 
-    busyIntervals.sort((a, b) => a.start - b.start);
-    const merged = [];
-    busyIntervals.forEach(iv => {
-        if (iv.end <= iv.start) return;
-        if (!merged.length || iv.start > merged[merged.length - 1].end) {
-            merged.push({ ...iv });
-        } else {
-            merged[merged.length - 1].end = Math.max(merged[merged.length - 1].end, iv.end);
-        }
-    });
+            const hasBookingRightAfter = busyMerged.some(b => b.start === iv.end);
+            if (hasBookingRightAfter) e -= cleanBufferMins;
 
-    const freeIntervals = [];
-    let cursor = dayStartAbs;
-    merged.forEach(iv => {
-        if (iv.start > cursor) freeIntervals.push({ start: cursor, end: iv.start });
-        cursor = Math.max(cursor, iv.end);
-    });
-    if (cursor < nextMorning10Abs) {
-        freeIntervals.push({ start: cursor, end: nextMorning10Abs });
-    }
+            if (s === dayStartAbs && !hasAnyCheckoutInDay) return;
 
-    const segments = [];
-    const hasOvernightFree = freeIntervals.some(iv => iv.start <= night22Abs && iv.end >= nextMorning10Abs);
+            s = Math.max(s, dayStartAbs);
+            e = Math.min(e, dayEndAbs);
 
-    freeIntervals.forEach(iv => {
-        // Bỏ khoảng "0h - giờ vào" nếu đầu ngày không có đơn nào kết thúc trong ngày (tránh báo giả 0h - 18h)
-        const isLeadingBeforeFirstBooking =
-            iv.start === dayStartAbs &&
-            merged.length > 0 &&
-            merged[0].start > dayStartAbs &&
-            !merged.some(b => b.end > dayStartAbs && b.end < dayEndAbs);
-
-        if (isLeadingBeforeFirstBooking) return;
-
-        if (iv.start <= dayStartAbs && iv.end >= nextMorning10Abs) {
-            segments.push({ text: "Trống cả ngày & qua đêm", type: "full" });
-            return;
-        }
-
-        if (iv.start <= night22Abs && iv.end >= nextMorning10Abs) {
-            segments.push({ text: "Trống qua đêm (22h - 10h hôm sau)", type: "overnight" });
-            const beforeNightEnd = Math.min(iv.end, night22Abs) - cleanBufferMins;
-            if (beforeNightEnd - iv.start >= 60) {
+            if (e - s >= 60) {
                 segments.push({
-                    text: `${formatTimeShort(iv.start - dayStartAbs)} - ${formatTimeShort(beforeNightEnd - dayStartAbs)}`,
+                    text: `${formatTimeShort(s - dayStartAbs)} - ${formatTimeShort(e - dayStartAbs)}`,
                     type: "normal"
                 });
             }
-            return;
-        }
+        });
 
-        // Nếu khoảng trống kết thúc ngay trước 1 ca mới (merged có phần tử sau iv.end), trừ thêm 30p dọn trước ca đó
-        const hasNextBooking = merged.some(b => b.start >= iv.end - 1);
-        const rawEnd = Math.min(iv.end, dayEndAbs);
-        const effectiveEnd = hasNextBooking ? (rawEnd - cleanBufferMins) : rawEnd;
-
-        if (effectiveEnd - iv.start >= 60) {
+        if (!segments.length) {
             segments.push({
-                text: `${formatTimeShort(iv.start - dayStartAbs)} - ${formatTimeShort(effectiveEnd - dayStartAbs)}`,
-                type: "normal"
+                text: hasOvernightFree ? "Trống qua đêm (22h - 10h hôm sau)" : "Đã kín lịch trong ngày",
+                type: hasOvernightFree ? "overnight" : "busy"
             });
         }
-    });
 
-    if (!segments.length) {
-        segments.push({
-            text: hasBookingStartingAfterDay ? "Đã kín lịch (chờ cập nhật)" : "Đã kín lịch trong ngày",
-            type: "busy"
-        });
+        return { segments, hasOvernightFree, dayBookingsSummary };
     }
 
-    return { segments, hasOvernightFree, dayBookingsSummary };
-}
     function renderAutoFreeSlots() {
         const grid = document.getElementById('freeSlotsGrid');
         const exportBox = document.getElementById('freeSlotsExportText');
