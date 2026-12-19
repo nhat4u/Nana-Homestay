@@ -687,7 +687,7 @@
         const segments = [];
         const overnightBusy = bookings.some(b => b.start < nextMorning10Abs && b.end > night22Abs);
         const hasOvernightFree = !overnightBusy;
-        const isMultiDayCoveringDay = bookings.some(b => b.start < dayStartAbs && b.end > dayEndAbs);
+        const hasBookingBeforeDay = bookings.some(b => b.start < dayStartAbs && b.end > dayStartAbs);
 
         freeRaw.forEach(iv => {
             let s = iv.start;
@@ -696,7 +696,8 @@
             const hasBookingRightAfter = busyMerged.some(b => b.start === iv.end);
             if (hasBookingRightAfter) e -= cleanBufferMins;
 
-            if (s === dayStartAbs && isMultiDayCoveringDay) return;
+            // Bỏ đoạn 0h giả nếu không có khách trả phòng từ hôm trước
+            if (s === dayStartAbs && !hasBookingBeforeDay) return;
 
             s = Math.max(s, dayStartAbs);
             e = Math.min(e, dayEndAbs);
@@ -1314,6 +1315,3 @@
 
 </body>
 </html>
-```[cite: 13]
-
-Nhớ push xong bấm **Ctrl + Shift + R** trên trang GitHub Pages để tránh dính cache cũ.
