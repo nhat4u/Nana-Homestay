@@ -685,23 +685,18 @@
         }
 
         const segments = [];
-        let hasOvernightFree = false;
-        const hasAnyCheckoutInDay = bookings.some(b => b.end > dayStartAbs && b.end <= dayEndAbs);
+        const overnightBusy = bookings.some(b => b.start < nextMorning10Abs && b.end > night22Abs);
+        const hasOvernightFree = !overnightBusy;
+        const isMultiDayCoveringDay = bookings.some(b => b.start < dayStartAbs && b.end > dayEndAbs);
 
         freeRaw.forEach(iv => {
             let s = iv.start;
             let e = iv.end;
 
-            if (s <= night22Abs && e >= nextMorning10Abs) {
-                hasOvernightFree = true;
-                segments.push({ text: "Trống qua đêm (22h - 10h hôm sau)", type: "overnight" });
-                e = night22Abs;
-            }
-
             const hasBookingRightAfter = busyMerged.some(b => b.start === iv.end);
             if (hasBookingRightAfter) e -= cleanBufferMins;
 
-            if (s === dayStartAbs && !hasAnyCheckoutInDay) return;
+            if (s === dayStartAbs && isMultiDayCoveringDay) return;
 
             s = Math.max(s, dayStartAbs);
             e = Math.min(e, dayEndAbs);
@@ -714,11 +709,12 @@
             }
         });
 
+        if (hasOvernightFree) {
+            segments.push({ text: "Trống qua đêm (22h - 10h hôm sau)", type: "overnight" });
+        }
+
         if (!segments.length) {
-            segments.push({
-                text: hasOvernightFree ? "Trống qua đêm (22h - 10h hôm sau)" : "Đã kín lịch trong ngày",
-                type: hasOvernightFree ? "overnight" : "busy"
-            });
+            segments.push({ text: "Đã kín lịch trong ngày", type: "busy" });
         }
 
         return { segments, hasOvernightFree, dayBookingsSummary };
@@ -1318,3 +1314,6 @@
 
 </body>
 </html>
+```[cite: 13]
+
+Nhớ push xong bấm **Ctrl + Shift + R** trên trang GitHub Pages để tránh dính cache cũ.
