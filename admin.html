@@ -120,7 +120,7 @@
         .btn-copy-room { background: white; color: var(--primary); border: 1px solid var(--primary); border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
         .free-slot-line { font-size: 13px; font-weight: 700; color: #1b5e20; background: #e8f5e9; padding: 7px 10px; border-radius: 8px; margin-bottom: 6px; }
         .free-slot-line.overnight { background: #e3f2fd; color: #0d47a1; }
-        .free-slot-line.full { background: #f1f8e9; color: #33691e; }
+        .free-slot-line.none { background: #f5f5f5; color: #757575; }
         .free-booking-meta { font-size: 11px; color: #666; line-height: 1.45; }
         .free-export-box { width: 100%; min-height: 130px; padding: 10px; border-radius: 10px; border: 1px solid #ffd0d7; font-size: 12px; background: #fafafa; outline: none; resize: vertical; }
 
@@ -283,7 +283,7 @@
             <button class="btn-copy-all" onclick="copyAllFreeSlotsText()">📋 Copy toàn bộ lịch trống</button>
         </div>
         <p style="font-size:12px; color:#666; margin-bottom:12px;">
-            Tự động trừ các đơn đã book + <b>30 phút dọn</b>. Quy ước qua đêm: <b>22h - 10h hôm sau</b>.
+            Khung ban ngày: <b>10h30 - 21h30</b> (đã trừ <b>30 phút dọn</b>). Qua đêm: <b>22h - 10h hôm sau</b>.
         </p>
         <div class="free-slots-grid" id="freeSlotsGrid"></div>
         <label style="display:block; font-weight:700; color:var(--primary); font-size:13px; margin-bottom:6px;">
@@ -613,6 +613,8 @@
 
         const dayStartAbs = toAbsoluteMinutes(year, month, day, 0);
         const dayEndAbs = toAbsoluteMinutes(year, month, day, 24 * 60);
+        const windowStartAbs = toAbsoluteMinutes(year, month, day, 10 * 60 + 30); // 10h30 sáng
+        const windowEndAbs = toAbsoluteMinutes(year, month, day, 21 * 60 + 30);   // 21h30 tối
         const night22Abs = toAbsoluteMinutes(year, month, day, 22 * 60);
         const nextMorning10Abs = toAbsoluteMinutes(year, month, day, 24 * 60 + 10 * 60);
 
@@ -653,72 +655,57 @@
             }
         });
 
-        const busyMerged = [];
+        // Gộp các khoảng bận (đã gồm 30p dọn sau check-out) trên khung 10h30 - 21h30
+        const dayBusyMerged = [];
         bookings
-            .filter(b => b.busyEnd > dayStartAbs && b.busyStart < nextMorning10Abs)
+            .filter(b => b.busyEnd > windowStartAbs && b.busyStart < windowEndAbs)
             .sort((a, b) => a.busyStart - b.busyStart)
             .forEach(b => {
-                const s = Math.max(dayStartAbs, b.busyStart);
-                const e = Math.min(nextMorning10Abs, b.busyEnd);
+                const s = Math.max(windowStartAbs, b.busyStart);
+                const e = Math.min(windowEndAbs, b.busyEnd);
                 if (e <= s) return;
-                if (!busyMerged.length || s > busyMerged[busyMerged.length - 1].end) {
-                    busyMerged.push({ start: s, end: e });
+                if (!dayBusyMerged.length || s > dayBusyMerged[dayBusyMerged.length - 1].end) {
+                    dayBusyMerged.push({ start: s, end: e });
                 } else {
-                    busyMerged[busyMerged.length - 1].end = Math.max(busyMerged[busyMerged.length - 1].end, e);
+                    dayBusyMerged[dayBusyMerged.length - 1].end = Math.max(dayBusyMerged[dayBusyMerged.length - 1].end, e);
                 }
             });
 
-        const freeRaw = [];
-        let cursor = dayStartAbs;
-        busyMerged.forEach(b => {
-            if (b.start > cursor) freeRaw.push({ start: cursor, end: b.start });
+        const segments = [];
+        let cursor = windowStartAbs;
+
+        dayBusyMerged.forEach(b => {
+            if (b.start > cursor) {
+                // Trừ 30p dọn trước ca vào ngay sau khoảng trống
+                const freeEnd = b.start - cleanBufferMins;
+                if (freeEnd - cursor >= 60) {
+                    segments.push({
+                        text: `${formatTimeShort(cursor - dayStartAbs)} - ${formatTimeShort(freeEnd - dayStartAbs)}`,
+                        type: "normal"
+                    });
+                }
+            }
             cursor = Math.max(cursor, b.end);
         });
-        if (cursor < nextMorning10Abs) freeRaw.push({ start: cursor, end: nextMorning10Abs });
 
-        if (freeRaw.length === 1 && freeRaw[0].start === dayStartAbs && freeRaw[0].end === nextMorning10Abs) {
-            return {
-                segments: [{ text: "Trống cả ngày & qua đêm", type: "full" }],
-                hasOvernightFree: true,
-                dayBookingsSummary
-            };
+        if (windowEndAbs > cursor && (windowEndAbs - cursor) >= 60) {
+            segments.push({
+                text: `${formatTimeShort(cursor - dayStartAbs)} - ${formatTimeShort(windowEndAbs - dayStartAbs)}`,
+                type: "normal"
+            });
         }
 
-        const segments = [];
+        // Kiểm tra trống qua đêm (22h hôm nay - 10h hôm sau)
         const overnightBusy = bookings.some(b => b.start < nextMorning10Abs && b.end > night22Abs);
-        const hasOvernightFree = !overnightBusy;
-        const hasBookingBeforeDay = bookings.some(b => b.start < dayStartAbs && b.end > dayStartAbs);
-
-        freeRaw.forEach(iv => {
-            let s = iv.start;
-            let e = iv.end;
-
-            const hasBookingRightAfter = busyMerged.some(b => b.start === iv.end);
-            if (hasBookingRightAfter) e -= cleanBufferMins;
-
-            // Bỏ đoạn 0h giả nếu không có khách trả phòng từ hôm trước
-            if (s === dayStartAbs && !hasBookingBeforeDay) return;
-
-            s = Math.max(s, dayStartAbs);
-            e = Math.min(e, dayEndAbs);
-
-            if (e - s >= 60) {
-                segments.push({
-                    text: `${formatTimeShort(s - dayStartAbs)} - ${formatTimeShort(e - dayStartAbs)}`,
-                    type: "normal"
-                });
-            }
-        });
-
-        if (hasOvernightFree) {
-            segments.push({ text: "Trống qua đêm (22h - 10h hôm sau)", type: "overnight" });
+        if (!overnightBusy) {
+            segments.push({ text: "Trống qua đêm", type: "overnight" });
         }
 
         if (!segments.length) {
-            segments.push({ text: "Đã kín lịch trong ngày", type: "busy" });
+            segments.push({ text: "Không có khung trống", type: "none" });
         }
 
-        return { segments, hasOvernightFree, dayBookingsSummary };
+        return { segments, dayBookingsSummary };
     }
 
     function renderAutoFreeSlots() {
@@ -745,8 +732,9 @@
         roomsToRender.forEach(room => {
             const info = computeRoomFreeSlotsForDate(room.id, year, month, day, 30);
             const linesHtml = info.segments.map(seg => {
-                const cls = seg.type === 'overnight' ? 'overnight' : (seg.type === 'full' ? 'full' : '');
-                return `<div class="free-slot-line ${cls}">🟢 ${seg.text}</div>`;
+                const cls = seg.type === 'overnight' ? 'overnight' : (seg.type === 'none' ? 'none' : '');
+                const icon = seg.type === 'none' ? '⚪' : '🟢';
+                return `<div class="free-slot-line ${cls}">${icon} ${seg.text}</div>`;
             }).join("");
 
             const metaText = info.dayBookingsSummary.length
