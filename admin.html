@@ -115,7 +115,6 @@
         .quick-range-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
         .btn-quick { background: #fff0f3; color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
         .btn-quick.active { background: var(--primary); color: white; }
-        .btn-migrate { background: #fff8e1; color: #b26a00; border: 1px solid #ffb300; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
         .btn-copy-all { background: #2e7d32; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12px; }
         .free-slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 14px; }
         .free-room-card { background: #fff9fa; border: 1.5px solid #ffd0d7; border-radius: 12px; padding: 12px; }
@@ -247,7 +246,6 @@
                     <option value="2027" selected>2027</option>
                     <option value="2028">2028</option>
                 </select>
-                 
             </div>
             <div class="search-box">
                 <input type="text" id="searchInput" placeholder="🔍 Tìm tên khách, SĐT, ngày..." oninput="renderCustomerTable()">
@@ -467,7 +465,7 @@
     <!-- TAB 6: QUẢN LÝ DỌN DẸP -->
     <div id="tabHomeView" class="tab-content">
         <div class="admin-clean-container">
-            <h3 style="color: var(--primary); text-align: center; margin-bottom: 12px; font-size: 16px;">🧹 Quản Lý & Ghi Chú Dọn Phòng (Cơ sở 2)</h3>
+            <h3 style="color: var(--primary); text-align: center; margin-bottom: 12px; font-size: 16px;">🧹 Quản Lý & Ghi Chú Dọn Phòng (Tất cả cơ sở)</h3>
             <div class="date-picker-box-admin">
                 <label for="adminFilterDate">📅 Chọn ngày xem:</label>
                 <input type="date" id="adminFilterDate" onchange="renderAdminCleaningTasks()">
@@ -554,11 +552,6 @@
     let customersListener = null;
     let latestRoomFreeTextMap = {};
 
-    const cs2Rooms = [
-        { id: "cs2_p205", name: "Cơ sở 2 - Phòng 205" },
-        { id: "cs2_p305", name: "Cơ sở 2 - Phòng 305" }
-    ];
-
     window.onload = async function() {
         await checkAndMigrateOldData();
         initRoomDataListeners();
@@ -588,64 +581,6 @@
             if (oldExpSnap.exists()) { updates['rooms/cs1_p101/expenses'] = oldExpSnap.val(); updates['expenses'] = null; hasOldData = true; }
             if (hasOldData) await db.ref().update(updates);
         } catch (e) { console.error(e); }
-    }
-
-    async function migrateJan2026To2027() {
-        if (!confirm("Chuyển toàn bộ đơn, chi phí và lịch đang lưu ở Tháng 1/2026 sang Tháng 1/2027?")) return;
-        const roomsSnap = await db.ref('rooms').once('value');
-        const rooms = roomsSnap.val() || {};
-        const updates = {};
-        let count = 0;
-
-        Object.keys(rooms).forEach(roomId => {
-            const room = rooms[roomId] || {};
-
-            const customers = room.customers || {};
-            Object.keys(customers).forEach(ck => {
-                const c = customers[ck];
-                if (c.monthKey === '2026_1') {
-                    updates[`rooms/${roomId}/customers/${ck}/monthKey`] = '2027_1';
-                    if (Array.isArray(c.bookedSlots)) {
-                        const newSlots = c.bookedSlots.map(s => {
-                            if (s && s.monthKey === '2026_1') {
-                                return { ...s, monthKey: '2027_1' };
-                            }
-                            return s;
-                        });
-                        updates[`rooms/${roomId}/customers/${ck}/bookedSlots`] = newSlots;
-                    }
-                    count++;
-                }
-            });
-
-            const expenses = room.expenses || {};
-            Object.keys(expenses).forEach(ek => {
-                if (expenses[ek].monthKey === '2026_1') {
-                    updates[`rooms/${roomId}/expenses/${ek}/monthKey`] = '2027_1';
-                }
-            });
-
-            if (room.schedules && room.schedules['2026_1']) {
-                const oldSched = room.schedules['2026_1'];
-                const existing2027 = room.schedules['2027_1'] || {};
-                updates[`rooms/${roomId}/schedules/2027_1`] = { ...existing2027, ...oldSched };
-                updates[`rooms/${roomId}/schedules/2026_1`] = null;
-            }
-        });
-
-        if (Object.keys(updates).length > 0) {
-            await db.ref().update(updates);
-            alert(`✅ Đã chuyển xong ${count} đơn và toàn bộ lịch/chi phí từ 1/2026 sang 1/2027!`);
-            document.getElementById('custFilterYear').value = '2027';
-            document.getElementById('custFilterMonth').value = '1';
-            renderCustomerTable();
-            renderMonthlySchedule();
-            renderAutoFreeSlots();
-            renderStatsAndExpenses();
-            renderAllRoomsSummary();
-        } else {
-            alert("Không còn dữ liệu nào ở 2026_1 để chuyển.");
-        }
     }
 
     function initRoomDataListeners() {
@@ -691,9 +626,9 @@
 
     function parseMoneyInput(val) {
         if (!val) return 0;
-        let str = val.toString().toLowerCase().trim();
-        if (str.includes('k')) return (parseFloat(str.replace('k', '')) || 0) * 1000;
-        if (str.includes('tr')) return (parseFloat(str.replace('tr', '')) || 0) * 1000000;
+        let str = val.toString().toLowerCase().trim().replace(/,/g, '.');
+        if (str.includes('tr')) return Math.round((parseFloat(str.replace('tr', '')) || 0) * 1000000);
+        if (str.includes('k')) return Math.round((parseFloat(str.replace('k', '')) || 0) * 1000);
         return parseFloat(str.replace(/[^0-9]/g, '')) || 0;
     }
 
@@ -1120,11 +1055,11 @@
         if (nameMatch) name = nameMatch[1].trim();
         let phoneMatch = text.match(/SĐT\s*:\s*([0-9\s.]+)/i);
         if (phoneMatch) phone = phoneMatch[1].replace(/\s+/g, '').trim();
-        let billMatch = text.match(/Tổng bill:\s*([0-9kKtrTR.]+)(?:\s*\((?:ĐÃ CK|CK)?\s*([0-9kKtrTR.]+)\)?)?/i);
+        let billMatch = text.match(/Tổng bill:\s*([0-9kKtrTR.,]+)(?:\s*\((?:ĐÃ CK|CK)?\s*([0-9kKtrTR.,]+)\)?)?/i);
         if (billMatch) { totalBill = parseMoneyInput(billMatch[1]); if (billMatch[2]) paid = parseMoneyInput(billMatch[2]); }
-        let paidMatch = text.match(/ĐÃ CK\s*([0-9kKtrTR.]+)/i) || text.match(/Đã chuyển khoản:\s*([0-9kKtrTR.]+)/i);
+        let paidMatch = text.match(/ĐÃ CK\s*([0-9kKtrTR.,]+)/i) || text.match(/Đã chuyển khoản:\s*([0-9kKtrTR.,]+)/i);
         if (paidMatch && !paid) paid = parseMoneyInput(paidMatch[1]);
-        let timeMatch = text.match(/Giờ check in\s*-\s*out:\s*([^-]+)\s*-\s*([^\n\r]+)/i) || text.match(/Checkin\s*-\s*checkout:\s*([^-]+)\s*-\s*([^\n\r]+)/i);
+        let timeMatch = text.match(/(?:Giờ check\s*in\s*-\s*out|Checkin\s*-\s*checkout)\s*:\s*(.+?)\s+-\s+([^\n\r]+)/i);
         if (timeMatch) { checkin = timeMatch[1].trim(); checkout = timeMatch[2].trim(); }
 
         if (!name) { alert("Không tìm thấy Tên khách hàng!"); return; }
@@ -1265,7 +1200,7 @@
 
         Object.keys(currentCustomers).forEach((key) => {
             const item = currentCustomers[key];
-            if ((item.monthKey || "2026_10") !== targetMonthKey) return;
+            if ((item.monthKey || "2027_1") !== targetMonthKey) return;
             if (searchQuery !== "") {
                 const match = Object.values(item).some(val => (val || "").toString().toLowerCase().includes(searchQuery));
                 if (!match) return;
@@ -1333,19 +1268,72 @@
 
     function saveEditedBooking() {
         const key = document.getElementById('editKey').value;
+        const oldItem = currentCustomers[key] || {};
+        const newCheckin = document.getElementById('editCheckin').value.trim();
+        const newCheckout = document.getElementById('editCheckout').value.trim();
+
+        const filterMonth = parseInt(document.getElementById('custFilterMonth').value) || 1;
+        const filterYear = parseInt(document.getElementById('custFilterYear').value) || new Date().getFullYear();
+
+        const oldMonthKey = oldItem.monthKey || `${filterYear}_${filterMonth}`;
+        const [oldYStr, oldMStr] = oldMonthKey.split('_');
+        const baseYear = parseInt(oldYStr, 10) || filterYear;
+        const baseMonth = parseInt(oldMStr, 10) || filterMonth;
+
+        const inMins = parseTimeToMinutes(newCheckin);
+        const outMins = parseTimeToMinutes(newCheckout);
+        const inDM = parseDayMonth(newCheckin, baseMonth);
+        const outDM = parseDayMonth(newCheckout, inDM.month);
+
+        const { allSlots } = buildBookingHalfHourSlots(
+            inMins, inDM.day, inDM.month,
+            outMins, outDM.day, outDM.month,
+            baseYear
+        );
+
+        const updates = {};
+
+        // 1. Xóa các slot cũ trên lịch
+        if (oldItem.bookedSlots && Array.isArray(oldItem.bookedSlots)) {
+            oldItem.bookedSlots.forEach(slot => {
+                if (typeof slot === 'object' && slot.monthKey && slot.slotKey) {
+                    updates[`rooms/${currentRoomId}/schedules/${slot.monthKey}/${slot.slotKey}`] = null;
+                }
+            });
+        }
+
+        // 2. Ghi các slot mới lên lịch
+        allSlots.forEach(slot => {
+            updates[`rooms/${currentRoomId}/schedules/${slot.monthKey}/${slot.slotKey}`] = true;
+        });
+
+        // 3. Cập nhật thông tin đơn
+        const newMonthKey = `${baseYear}_${inDM.month || baseMonth}`;
         const updatedData = {
             name: document.getElementById('editName').value.trim(),
             phone: document.getElementById('editPhone').value.trim(),
-            checkin: document.getElementById('editCheckin').value.trim(),
-            checkout: document.getElementById('editCheckout').value.trim(),
+            checkin: newCheckin,
+            checkout: newCheckout,
             totalBill: parseMoneyInput(document.getElementById('editTotal').value),
             paid: parseMoneyInput(document.getElementById('editPaid').value),
             minibar: document.getElementById('editMinibar').value.trim(),
             cleaner: document.getElementById('editCleaner').value,
-            note: document.getElementById('editNote').value.trim()
+            note: document.getElementById('editNote').value.trim(),
+            monthKey: newMonthKey,
+            bookedSlots: allSlots.map(s => ({ monthKey: s.monthKey, slotKey: s.slotKey }))
         };
-        db.ref(`rooms/${currentRoomId}/customers/${key}`).update(updatedData, (error) => {
-            if (!error) { alert("✅ Đã cập nhật!"); closeEditModal(); }
+
+        Object.keys(updatedData).forEach(field => {
+            updates[`rooms/${currentRoomId}/customers/${key}/${field}`] = updatedData[field];
+        });
+
+        db.ref().update(updates, (error) => {
+            if (!error) {
+                alert("✅ Đã cập nhật đơn và đồng bộ lại lịch!");
+                closeEditModal();
+                renderMonthlySchedule();
+                renderAutoFreeSlots();
+            }
         });
     }
 
@@ -1372,14 +1360,14 @@
         let customers = roomObj.customers || {};
         let expenses = roomObj.expenses || {};
         Object.values(customers).forEach(item => {
-            if ((item.monthKey || "2026_10") === targetMonthKey) totalIncome += parseMoneyInput(item.paid) + parseMoneyInput(item.minibar);
+            if ((item.monthKey || "2027_1") === targetMonthKey) totalIncome += parseMoneyInput(item.paid) + parseMoneyInput(item.minibar);
         });
         const tbody = document.getElementById('expenseBody');
         tbody.innerHTML = "";
         let totalExpenseSum = 0, count = 0;
         Object.keys(expenses).forEach(key => {
             const item = expenses[key];
-            if ((item.monthKey || "2026_10") === targetMonthKey) {
+            if ((item.monthKey || "2027_1") === targetMonthKey) {
                 count++;
                 let itemPrice = parseMoneyInput(item.priceStr || item.price);
                 totalExpenseSum += itemPrice;
@@ -1411,11 +1399,11 @@
             let roomData = allRoomsDataCache[room.id] || {};
             let roomIncome = 0;
             Object.values(roomData.customers || {}).forEach(cust => {
-                if ((cust.monthKey || "2026_10") === targetMonthKey) roomIncome += parseMoneyInput(cust.paid) + parseMoneyInput(cust.minibar);
+                if ((cust.monthKey || "2027_1") === targetMonthKey) roomIncome += parseMoneyInput(cust.paid) + parseMoneyInput(cust.minibar);
             });
             let roomExpense = 0;
             Object.values(roomData.expenses || {}).forEach(exp => {
-                if ((exp.monthKey || "2026_10") === targetMonthKey) roomExpense += parseMoneyInput(exp.priceStr || exp.price);
+                if ((exp.monthKey || "2027_1") === targetMonthKey) roomExpense += parseMoneyInput(exp.priceStr || exp.price);
             });
             grandTotalIncome += roomIncome; grandTotalExpense += roomExpense;
             htmlContent += `<tr><td style="font-weight: 700; text-align: left; padding-left: 15px;">🏠 ${room.name}</td><td style="color: #2e7d32; font-weight: 700;">${formatK(roomIncome)}</td><td style="color: #c62828; font-weight: 700;">${formatK(roomExpense)}</td><td style="color: var(--primary); font-weight: 700;">${formatK(roomIncome - roomExpense)}</td></tr>`;
@@ -1435,20 +1423,20 @@
         if (!selectedDateStr) return;
         const [y, m, d] = selectedDateStr.split('-');
         const targetDayStr = `${d}/${m}`;
-        const targetMonthKey = `${y}_${parseInt(m)}`;
+        const targetDayAlt = `${parseInt(d, 10)}/${parseInt(m, 10)}`;
 
         let hasTask = false;
 
-        cs2Rooms.forEach(room => {
+        ALL_ROOMS.forEach(room => {
             let roomData = allRoomsDataCache[room.id] || {};
             let customers = roomData.customers || {};
 
             Object.keys(customers).forEach(custKey => {
                 let cust = customers[custKey];
-                if ((cust.monthKey || "2026_11") !== targetMonthKey) return;
-
                 let checkoutStr = cust.checkout || "";
-                if (cust.cleaner === "Cô" && checkoutStr.includes(targetDayStr)) {
+                const matchesDay = checkoutStr.includes(targetDayStr) || checkoutStr.includes(targetDayAlt);
+
+                if (cust.cleaner && matchesDay) {
                     hasTask = true;
                     let isDone = cust.cleanStatus === 'done';
 
@@ -1461,6 +1449,7 @@
                         </div>
                         <div class="task-details">
                             👤 <b>Khách:</b> ${cust.name || 'Khách'}<br>
+                            🧹 <b>Phụ trách:</b> ${cust.cleaner}<br>
                             🚪 <b>Giờ Check-out:</b> ${cust.checkout || 'Chưa rõ'}
                         </div>
                         <div class="note-box">
@@ -1468,7 +1457,7 @@
                             <input type="text" class="admin-note-input" value="${cust.cleanNote || ''}" placeholder="Nhập ghi chú (VD: thêm giờ, ra muộn...)" onchange="updateAdminCleanNote('${room.id}', '${custKey}', this.value)">
                         </div>
                         <div class="status-badge-admin ${isDone ? 'badge-done' : 'badge-pending'}">
-                            ${isDone ? '✅ Cô đã bấm dọn xong' : '⏳ Cô đang chuẩn bị / chưa dọn'}
+                            ${isDone ? `✅ ${cust.cleaner} đã bấm dọn xong` : `⏳ ${cust.cleaner} đang chuẩn bị / chưa dọn`}
                         </div>
                     `;
                     taskList.appendChild(card);
@@ -1477,7 +1466,7 @@
         });
 
         if (!hasTask) {
-            taskList.innerHTML = `<div style="text-align:center; padding: 20px; color: #888;">Không có phòng nào phân công cho Cô dọn vào ngày ${targetDayStr}.</div>`;
+            taskList.innerHTML = `<div style="text-align:center; padding: 20px; color: #888;">Không có phòng nào phân công dọn vào ngày ${targetDayStr}.</div>`;
         }
     }
 
