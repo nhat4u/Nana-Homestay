@@ -53,65 +53,71 @@
             padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
         }
 
-        /* GUEST HOME */
-        .guest-hero {
-            background: linear-gradient(135deg, #d17a85 0%, #e89ca5 100%); color: white;
-            padding: 20px; border-radius: 16px; margin-bottom: 16px; text-align: center;
+        /* GUEST PORTAL (CHỈ NHẬP SĐT -> HIỆN ĐÚNG PHÒNG ĐÃ BOOK) */
+        .guest-shell { max-width: 820px; margin: 0 auto; }
+        .guest-lookup-card {
+            background: white; border-radius: 20px; padding: 22px; border: 2px solid #ffd0d7;
+            box-shadow: 0 8px 25px rgba(209,122,133,0.12); margin-bottom: 16px; text-align: center;
         }
-        .guest-hero h2 { font-size: 20px; margin-bottom: 6px; }
-        .guest-hero p { font-size: 13px; opacity: 0.95; }
+        .guest-lookup-card h2 { color: var(--primary); font-size: 20px; margin-bottom: 6px; }
+        .guest-lookup-card p { font-size: 13px; color: #666; margin-bottom: 14px; line-height: 1.5; }
+        .lookup-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .lookup-row input {
+            flex: 1; min-width: 210px; max-width: 360px; padding: 12px 14px;
+            border: 1.5px solid #ffd0d7; border-radius: 12px; outline: none; font-size: 14px; text-align: center;
+        }
+        .lookup-row input:focus { border-color: var(--primary); }
+        .btn-lookup-guest {
+            background: var(--primary); color: white; border: none; padding: 12px 22px;
+            border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+        .btn-lookup-guest:hover { background: #b8626d; }
 
-        .room-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 15px; margin-bottom: 20px; }
-        .guest-room-card {
-            background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #ffd0d7;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.05); cursor: pointer; transition: transform 0.15s;
+        .support-bar {
+            background: #fff9fa; border: 1.5px dashed #d17a85; border-radius: 14px;
+            padding: 12px 16px; margin-top: 14px; text-align: center; font-size: 13px; color: #5a3d42;
         }
-        .guest-room-card:hover { transform: translateY(-2px); }
-        .guest-room-thumb {
-            width: 100%; height: 180px; background: #ffe3e8; display: flex; align-items: center;
-            justify-content: center; color: var(--primary); font-size: 40px; object-fit: cover;
+        .support-bar a {
+            color: #d32f2f; font-weight: 700; text-decoration: none; margin: 0 4px;
         }
-        .guest-room-body { padding: 14px; }
-        .guest-room-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-        .guest-room-title { font-size: 15px; font-weight: 700; color: var(--primary); }
-        .room-state-pill {
-            padding: 4px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; white-space: nowrap;
-        }
-        .state-free { background: #e8f5e9; color: #2e7d32; }
-        .state-wait-in { background: #fff8e1; color: #b26a00; }
-        .state-checked-in { background: #e3f2fd; color: #1565c0; }
-        .state-wait-out { background: #fce4ec; color: #c2185b; }
-        .state-checked-out { background: #f3e5f5; color: #6a1b9a; }
+        .support-bar a:hover { text-decoration: underline; }
 
-        /* GUEST ROOM DETAIL MODAL (PHÓNG TO & KHÔNG CẮT ẢNH HƯỚNG DẪN) */
-        .detail-modal {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
-            z-index: 1500; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 12px;
+        .guest-result-card {
+            display: none; background: white; border-radius: 20px; padding: 22px;
+            border: 1.5px solid #ffd0d7; box-shadow: 0 8px 25px rgba(0,0,0,0.06); margin-bottom: 24px;
         }
-        .detail-card {
-            background: white; width: 96%; max-width: 960px; border-radius: 20px;
-            padding: 22px; margin: 12px auto 28px; box-shadow: 0 16px 45px rgba(0,0,0,0.28);
+        .guest-booking-head {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+            padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px dashed #ffd0d7;
         }
-        .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .detail-header h3 { color: var(--primary); font-size: 20px; }
-        .btn-close-x { background: #f5f5f5; border: none; width: 34px; height: 34px; border-radius: 50%; font-weight: 700; font-size: 15px; cursor: pointer; }
-        .media-box { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
-        .media-box img { width: 100%; height: auto; border-radius: 12px; object-fit: contain; background: #fff5f7; display: block; }
-        .media-box video { width: 100%; max-height: 480px; border-radius: 12px; background: #000; display: block; }
+        .guest-booking-head h3 { color: var(--primary); font-size: 20px; }
+        .guest-time-badge {
+            background: #fff0f3; color: #8a4a53; padding: 6px 12px; border-radius: 20px;
+            font-size: 12px; font-weight: 700;
+        }
+        .code-box {
+            background: #e8f5e9; border: 1.5px solid #a5d6a7; border-radius: 14px;
+            padding: 16px; margin-bottom: 16px; line-height: 1.7; font-size: 14px;
+        }
+        .code-box.locked {
+            background: #fff8e1; border-color: #ffe082; color: #7a5200;
+        }
+        .secret-code { font-size: 19px; font-weight: 700; color: #d32f2f; letter-spacing: 1px; }
+        .checkin-action-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
         .checkin-guide-box {
-            background: #fff9fa; border: 1.5px solid #ffd0d7; border-radius: 12px; padding: 14px; margin-bottom: 16px;
+            background: #fff9fa; border: 1.5px solid #ffd0d7; border-radius: 14px; padding: 16px;
         }
-        .checkin-guide-box h4 { color: var(--primary); font-size: 15px; margin-bottom: 8px; }
-        .checkin-steps { font-size: 13.5px; line-height: 1.65; white-space: pre-line; color: #444; margin-bottom: 10px; }
-        .code-lookup-box {
-            background: #e8f5e9; border: 1.5px solid #a5d6a7; border-radius: 12px; padding: 14px; margin-bottom: 16px;
+        .checkin-guide-box h4 { color: var(--primary); font-size: 16px; margin-bottom: 8px; }
+        .checkin-steps { font-size: 14px; line-height: 1.65; white-space: pre-line; color: #444; margin-bottom: 12px; }
+        .media-box { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        .media-box img { width: 100%; height: auto; border-radius: 12px; object-fit: contain; background: #fff5f7; display: block; }
+        .media-box video { width: 100%; max-height: 520px; border-radius: 12px; background: #000; display: block; }
+
+        .guest-error-box {
+            display: none; background: #ffebee; border: 1.5px solid #ef9a9a; color: #c62828;
+            border-radius: 14px; padding: 14px; text-align: center; font-size: 13.5px; font-weight: 600; margin-bottom: 16px;
         }
-        .code-lookup-box h4 { color: #2e7d32; font-size: 15px; margin-bottom: 8px; }
-        .lookup-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-        .lookup-row input { flex: 1; min-width: 180px; padding: 9px 12px; border: 1px solid #a5d6a7; border-radius: 8px; outline: none; font-size: 13px; }
-        .code-result { background: white; border-radius: 10px; padding: 12px; font-size: 13.5px; line-height: 1.65; display: none; }
-        .secret-code { font-size: 17px; font-weight: 700; color: #d32f2f; letter-spacing: 1px; }
-        .checkin-action-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 
         /* ADMIN DASHBOARD STYLES */
         .room-selector-bar { display: flex; align-items: center; gap: 10px; background: #ffe3e8; padding: 10px 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid var(--primary); flex-wrap: wrap; }
@@ -245,51 +251,53 @@
     </div>
 </div>
 
-<!-- GIAO DIỆN KHÁCH -->
-<div class="app-shell" id="guestView">
+<!-- GIAO DIỆN KHÁCH (CHỈ XEM ĐƯỢC ĐÚNG PHÒNG MÌNH ĐÃ BOOK QUA SĐT) -->
+<div class="app-shell guest-shell" id="guestView">
     <div class="header">
-        <h1>🌸 Nana Homestay - Trang Khách</h1>
+        <h1>🌸 Nana Homestay - Check-in Khách</h1>
         <button class="btn-switch-role" onclick="backToRoleGate()">↩ Đổi vai trò</button>
     </div>
-    <div class="guest-hero">
-        <h2>Chào mừng bạn đến với Nana Homestay!</h2>
-        <p>Chọn phòng của bạn bên dưới để nhận mã phòng tự động trước 10 phút, xem hướng dẫn check-in, hình ảnh & video phòng.</p>
+
+    <div class="guest-lookup-card">
+        <h2>🔑 Tra cứu phòng & nhận mã Lockbox</h2>
+        <p>
+            Nhập <b>số điện thoại</b> bạn đã dùng để đặt phòng. Hệ thống sẽ chỉ hiển thị đúng phòng của bạn,
+            ảnh &amp; video hướng dẫn check-in, và tự động mở mã cổng/Lockbox <b>trước giờ check-in 10 phút</b>.
+        </p>
+        <div class="lookup-row">
+            <input type="tel" id="guestPhoneLookup" placeholder="Nhập SĐT đặt phòng (VD: 0987654321)" onkeydown="if(event.key==='Enter') lookupGuestBooking()">
+            <button class="btn-lookup-guest" onclick="lookupGuestBooking()">Xem phòng &amp; Nhận mã</button>
+        </div>
+        <div class="support-bar">
+            📞 Cần hỗ trợ nhanh? Gọi / Zalo:
+            <a href="tel:0962292229">0962292229</a> /
+            <a href="tel:0836859883">0836859883</a>
+        </div>
     </div>
-    <div class="room-grid" id="guestRoomGrid"></div>
-</div>
 
-<!-- MODAL CHI TIẾT PHÒNG CHO KHÁCH -->
-<div class="detail-modal" id="guestDetailModal">
-    <div class="detail-card">
-        <div class="detail-header">
-            <h3 id="detailRoomTitle">🏠 Tên phòng</h3>
-            <button class="btn-close-x" onclick="closeGuestDetail()">✕</button>
-        </div>
-        <div style="margin-bottom:12px;" id="detailRoomStateWrap"></div>
+    <div class="guest-error-box" id="guestErrorBox"></div>
 
-        <!-- 1. TỰ ĐỘNG GỬI MÃ LOCKBOX / CỔNG (ĐƯA LÊN TRÊN CÙNG) -->
-        <div class="code-lookup-box">
-            <h4>🔑 Nhận Mã Lockbox / Cổng tự động</h4>
-            <p style="font-size:12px; color:#555; margin-bottom:8px;">
-                Nhập số điện thoại bạn đã dùng để đặt <b>đúng phòng này trong hôm nay</b>. Hệ thống chỉ mở mã <b>trước giờ check-in 10 phút</b> và tự khóa khi hết giờ check-out.
-            </p>
-            <div class="lookup-row">
-                <input type="text" id="guestPhoneLookup" placeholder="Nhập SĐT đặt phòng (VD: 0987...)">
-                <button class="btn-add-booking" style="background:#2e7d32;" onclick="lookupGuestAccessCode()">Lấy mã & Check-in</button>
-            </div>
-            <div class="code-result" id="guestCodeResult"></div>
+    <div class="guest-result-card" id="guestResultCard">
+        <div class="guest-booking-head">
+            <h3 id="guestRoomName">🏠 Tên phòng</h3>
+            <span class="guest-time-badge" id="guestTimeRange"></span>
         </div>
 
-        <!-- 2. HƯỚNG DẪN CHECK-IN RIÊNG -->
+        <!-- 1. MÃ LOCKBOX / CỔNG -->
+        <div class="code-box" id="guestCodeBox"></div>
+
+        <!-- 2. HƯỚNG DẪN CHECK-IN (ẢNH & VIDEO) -->
         <div class="checkin-guide-box">
-            <h4>📖 Hướng dẫn Check-in riêng của phòng</h4>
-            <div class="checkin-steps" id="detailCheckinText">Chưa có hướng dẫn.</div>
-            <div class="media-box" id="detailCheckinMedia"></div>
+            <h4>📖 Hướng dẫn Check-in</h4>
+            <div class="checkin-steps" id="guestCheckinSteps"></div>
+            <div class="media-box" id="guestCheckinMedia"></div>
         </div>
 
-        <!-- 3. ẢNH & VIDEO PHÒNG -->
-        <div style="font-weight:700; color:var(--primary); font-size:14px; margin-bottom:8px;">🖼️ Ảnh & Video phòng</div>
-        <div class="media-box" id="detailMediaBox"></div>
+        <div class="support-bar" style="margin-top:16px;">
+            📞 SĐT hỗ trợ khách 24/7:
+            <a href="tel:0962292229">0962292229</a> /
+            <a href="tel:0836859883">0836859883</a>
+        </div>
     </div>
 </div>
 
@@ -324,7 +332,7 @@
         <button class="tab-btn" onclick="switchTab(event, 'tabFreeSlots')">✨ 3. Lịch Trống Tự Động</button>
         <button class="tab-btn" onclick="switchTab(event, 'tabStats')">💰 4. Thống Kê Thu Chi (Phòng)</button>
         <button class="tab-btn" onclick="switchTab(event, 'tabAllRoomsSummary')">📊 5. Tổng Doanh Thu & Chi Tổng</button>
-        <button class="tab-btn" onclick="switchTab(event, 'tabGuestConfig')">🏠 6. Trang Khách & Mã Check-in</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tabGuestConfig')">🏠 6. Mã Lockbox & Hướng dẫn Check-in</button>
     </div>
 
     <!-- TAB 1 -->
@@ -510,28 +518,22 @@
         </div>
     </div>
 
-    <!-- TAB 6: CẤU HÌNH TRANG KHÁCH & MÃ CHECK-IN -->
+    <!-- TAB 6: CẤU HÌNH MÃ LOCKBOX & HƯỚNG DẪN CHECK-IN TỪNG PHÒNG -->
     <div id="tabGuestConfig" class="tab-content">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
-            <h3 style="color:var(--primary); font-size:16px;">🏠 Cấu hình Trang Khách cho: <span id="cfgRoomTitle">Cơ sở 1 - P101</span></h3>
-            <button class="btn-quick" onclick="openGuestDetail(currentRoomId)">👁 Xem thử như Khách</button>
+        <div style="margin-bottom:12px;">
+            <h3 style="color:var(--primary); font-size:16px;">🏠 Cấu hình Lockbox &amp; Hướng dẫn Check-in cho: <span id="cfgRoomTitle">Cơ sở 1 - P101</span></h3>
         </div>
         <div class="config-grid">
             <div class="config-item"><label>Mã cổng (tự mở trước 10p):</label><input type="text" id="cfgGateCode" placeholder="VD: 1234#"></div>
-            <div class="config-item"><label>Mã khóa phòng (tự mở trước 10p):</label><input type="text" id="cfgDoorCode" placeholder="VD: 5678#"></div>
-            <div class="config-item"><label>Link ảnh đại diện phòng:</label><input type="text" id="cfgImageUrl" placeholder="https://nhat4u.github.io/Nana-Homestay/home1.jpg"></div>
-            <div class="config-item"><label>Link video giới thiệu phòng (.mp4):</label><input type="text" id="cfgVideoUrl" placeholder="https://nhat4u.github.io/Nana-Homestay/p101.mp4"></div>
+            <div class="config-item"><label>Mã khóa phòng / Lockbox (tự mở trước 10p):</label><input type="text" id="cfgDoorCode" placeholder="VD: 5678#"></div>
             <div class="config-item"><label>Link ảnh hướng dẫn check-in:</label><input type="text" id="cfgCheckinImageUrl" placeholder="https://nhat4u.github.io/Nana-Homestay/lockbox101.jpg"></div>
-            <div class="config-item"><label>Link video hướng dẫn check-in (.mp4):</label><input type="text" id="cfgCheckinVideoUrl" placeholder="https://..."></div>
+            <div class="config-item"><label>Link video hướng dẫn check-in (.mp4):</label><input type="text" id="cfgCheckinVideoUrl" placeholder="https://nhat4u.github.io/Nana-Homestay/huongdan101.mp4"></div>
             <div class="config-item" style="grid-column: 1 / -1;">
-                <label>Các bước hướng dẫn check-in riêng (hiện ngay khi khách bấm vào phòng):</label>
-                <textarea id="cfgCheckinSteps" placeholder="Bước 1: Gửi xe tại...&#10;Bước 2: Nhập mã cổng...&#10;Bước 3: Lên tầng..."></textarea>
+                <label>Các bước hướng dẫn check-in riêng (hiện cùng ảnh &amp; video cho khách):</label>
+                <textarea id="cfgCheckinSteps" placeholder="Bước 1: Gửi xe tại...&#10;Bước 2: Nhập mã cổng...&#10;Bước 3: Mở lockbox lấy chìa..."></textarea>
             </div>
         </div>
-        <button class="btn-add-booking" onclick="saveRoomGuestConfig()">💾 Lưu cấu hình Trang Khách</button>
-        <hr style="margin:20px 0; border:none; border-top:1px dashed #ffd0d7;">
-        <h4 style="color:var(--primary); margin-bottom:10px; font-size:14px;">Xem nhanh trạng thái tất cả phòng (Trang chủ Khách)</h4>
-        <div class="room-grid" id="adminPreviewRoomGrid"></div>
+        <button class="btn-add-booking" onclick="saveRoomGuestConfig()">💾 Lưu cấu hình phòng này</button>
     </div>
 </div>
 
@@ -577,7 +579,7 @@
 </div>
 
 <script>
-    const ADMIN_PASSWORD = "nana2027"; // Đổi mật khẩu Chủ tại đây
+    const ADMIN_PASSWORD = "nana2027";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDqGCFOectf_Dl7JjhlNyh5j6Sl2_tl1Sc",
@@ -608,9 +610,7 @@
     let currentCustomers = {};
     let customersListener = null;
     let latestRoomFreeTextMap = {};
-    let activeGuestRoomId = null;
 
-    // Tự động sửa link GitHub /blob/main/ thành link ảnh/video trực tiếp
     function normalizeMediaUrl(url) {
         if (!url) return "";
         let clean = url.trim();
@@ -620,6 +620,10 @@
                 .replace("/blob/", "/");
         }
         return clean;
+    }
+
+    function normalizePhone(raw) {
+        return (raw || "").toString().replace(/\D/g, "");
     }
 
     // --- PHÂN QUYỀN CHỦ / KHÁCH ---
@@ -634,7 +638,6 @@
             document.getElementById('roleGate').style.display = 'none';
             document.getElementById('guestView').style.display = 'none';
             document.getElementById('adminDashboard').style.display = 'block';
-            renderGuestRoomCards('adminPreviewRoomGrid');
             loadRoomConfigIntoForm();
         } else {
             document.getElementById('pwError').style.display = 'block';
@@ -644,7 +647,10 @@
         document.getElementById('roleGate').style.display = 'none';
         document.getElementById('adminDashboard').style.display = 'none';
         document.getElementById('guestView').style.display = 'block';
-        renderGuestRoomCards('guestRoomGrid');
+        document.getElementById('guestPhoneLookup').value = '';
+        document.getElementById('guestResultCard').style.display = 'none';
+        document.getElementById('guestErrorBox').style.display = 'none';
+        document.getElementById('guestPhoneLookup').focus();
     }
     function backToRoleGate() {
         document.getElementById('adminDashboard').style.display = 'none';
@@ -660,14 +666,10 @@
             renderStatsAndExpenses();
             renderAllRoomsSummary();
             renderAutoFreeSlots();
-            renderGuestRoomCards('guestRoomGrid');
-            renderGuestRoomCards('adminPreviewRoomGrid');
         });
         db.ref('roomConfigs').on('value', (snap) => {
             roomConfigsCache = snap.val() || {};
             loadRoomConfigIntoForm();
-            renderGuestRoomCards('guestRoomGrid');
-            renderGuestRoomCards('adminPreviewRoomGrid');
         });
 
         const today = new Date();
@@ -677,168 +679,122 @@
         onFreeModeChange();
     };
 
-    // --- TÍNH TRẠNG THÁI PHÒNG TỰ ĐỘNG ---
-    function getRoomLiveStatus(roomId) {
-        const customers = (allRoomsDataCache[roomId] || {}).customers || {};
-        const now = Date.now();
-        let bestState = { label: "Trống", cls: "state-free" };
+    // --- TRA CỨU PHÒNG CỦA KHÁCH CHỈ BẰNG SĐT (KHÔNG HIỆN PHÒNG KHÁC) ---
+    function lookupGuestBooking() {
+        const phoneInput = normalizePhone(document.getElementById('guestPhoneLookup').value);
+        const errBox = document.getElementById('guestErrorBox');
+        const resCard = document.getElementById('guestResultCard');
+        errBox.style.display = 'none';
+        resCard.style.display = 'none';
 
-        Object.values(customers).forEach(cust => {
-            const mKey = cust.monthKey || "2027_1";
-            const [yStr, mStr] = mKey.split('_');
-            const y = parseInt(yStr, 10) || 2027;
-            const m = parseInt(mStr, 10) || 1;
-            const startPt = parseBookingEndpoint(cust.checkin || '', y, m);
-            if (!startPt) return;
-            let endPt = parseBookingEndpoint(cust.checkout || '', startPt.year, startPt.month);
-            if (!endPt) endPt = { ...startPt, abs: startPt.abs + 120 };
-            if (endPt.abs <= startPt.abs) endPt.abs += 1440;
-
-            const inMs = startPt.abs * 60000;
-            const outMs = endPt.abs * 60000;
-
-            if (cust.liveStatus === 'checked_out') {
-                if (now >= inMs && now <= outMs + 3600000) bestState = { label: "Đã check-out", cls: "state-checked-out" };
-            } else if (cust.liveStatus === 'checked_in') {
-                if (now >= outMs - 30 * 60000 && now <= outMs + 60 * 60000) bestState = { label: "Chờ check-out", cls: "state-wait-out" };
-                else if (now < outMs + 60 * 60000) bestState = { label: "Đã check-in", cls: "state-checked-in" };
-            } else {
-                if (now >= inMs - 30 * 60000 && now <= outMs) bestState = { label: "Chờ check-in", cls: "state-wait-in" };
-            }
-        });
-        return bestState;
-    }
-
-    function renderGuestRoomCards(containerId) {
-        const el = document.getElementById(containerId);
-        if (!el) return;
-        el.innerHTML = ALL_ROOMS.map(room => {
-            const cfg = roomConfigsCache[room.id] || {};
-            const st = getRoomLiveStatus(room.id);
-            const imgUrl = normalizeMediaUrl(cfg.imageUrl);
-            const thumb = imgUrl
-                ? `<img class="guest-room-thumb" src="${imgUrl}" alt="${room.name}">`
-                : `<div class="guest-room-thumb">🏠</div>`;
-            return `
-                <div class="guest-room-card" onclick="openGuestDetail('${room.id}')">
-                    ${thumb}
-                    <div class="guest-room-body">
-                        <div class="guest-room-top">
-                            <span class="guest-room-title">${room.name}</span>
-                            <span class="room-state-pill ${st.cls}">${st.label}</span>
-                        </div>
-                        <div style="font-size:12px; color:#777;">Nhấn để nhận mã, xem hướng dẫn check-in & ảnh/video phòng</div>
-                    </div>
-                </div>`;
-        }).join('');
-    }
-
-    function openGuestDetail(roomId) {
-        activeGuestRoomId = roomId;
-        const room = ALL_ROOMS.find(r => r.id === roomId);
-        const cfg = roomConfigsCache[roomId] || {};
-        const st = getRoomLiveStatus(roomId);
-
-        document.getElementById('detailRoomTitle').innerText = `🏠 ${room ? room.name : roomId}`;
-        document.getElementById('detailRoomStateWrap').innerHTML = `<span class="room-state-pill ${st.cls}">Trạng thái hiện tại: ${st.label}</span>`;
-
-        const imgUrl = normalizeMediaUrl(cfg.imageUrl);
-        const vidUrl = normalizeMediaUrl(cfg.videoUrl);
-        let mediaHtml = '';
-        if (imgUrl) mediaHtml += `<img src="${imgUrl}" alt="Ảnh phòng">`;
-        if (vidUrl) mediaHtml += `<video src="${vidUrl}" controls playsinline></video>`;
-        document.getElementById('detailMediaBox').innerHTML = mediaHtml || '<div style="font-size:12px; color:#888;">Chủ nhà chưa cập nhật ảnh/video giới thiệu cho phòng này.</div>';
-
-        document.getElementById('detailCheckinText').innerText = cfg.checkinSteps || "Chưa có hướng dẫn check-in chi tiết. Liên hệ chủ nhà để được hỗ trợ.";
-        const ciImg = normalizeMediaUrl(cfg.checkinImageUrl);
-        const ciVid = normalizeMediaUrl(cfg.checkinVideoUrl);
-        let ciMedia = '';
-        if (ciImg) ciMedia += `<img src="${ciImg}" alt="Ảnh hướng dẫn check-in">`;
-        if (ciVid) ciMedia += `<video src="${ciVid}" controls playsinline></video>`;
-        document.getElementById('detailCheckinMedia').innerHTML = ciMedia;
-
-        document.getElementById('guestPhoneLookup').value = '';
-        document.getElementById('guestCodeResult').style.display = 'none';
-        document.getElementById('guestDetailModal').style.display = 'flex';
-    }
-
-    function closeGuestDetail() {
-        document.getElementById('guestDetailModal').style.display = 'none';
-    }
-
-    function lookupGuestAccessCode() {
-        const phoneInput = document.getElementById('guestPhoneLookup').value.replace(/\D/g, '');
-        const resBox = document.getElementById('guestCodeResult');
-        resBox.style.display = 'block';
-
-        if (!phoneInput) {
-            resBox.innerHTML = `<span style="color:#d32f2f;">Vui lòng nhập số điện thoại đã đặt phòng!</span>`;
+        if (!phoneInput || phoneInput.length < 8) {
+            errBox.innerHTML = "Vui lòng nhập đầy đủ số điện thoại bạn đã dùng để đặt phòng!";
+            errBox.style.display = 'block';
             return;
         }
 
-        const customers = (allRoomsDataCache[activeGuestRoomId] || {}).customers || {};
         const now = Date.now();
+        const matches = [];
 
-        // Lọc đúng SĐT TRONG ĐÚNG PHÒNG NÀY và tính khung giờ của từng đơn
-        const parsedMatches = Object.entries(customers)
-            .filter(([k, c]) => (c.phone || '').replace(/\D/g, '') === phoneInput)
-            .map(([k, c]) => {
-                const [yStr, mStr] = (c.monthKey || "2027_1").split('_');
-                const startPt = parseBookingEndpoint(c.checkin || '', parseInt(yStr, 10) || 2027, parseInt(mStr, 10) || 1);
-                if (!startPt) return null;
-                let endPt = parseBookingEndpoint(c.checkout || '', startPt.year, startPt.month);
+        ALL_ROOMS.forEach(room => {
+            const customers = (allRoomsDataCache[room.id] || {}).customers || {};
+            Object.entries(customers).forEach(([custKey, cust]) => {
+                if (normalizePhone(cust.phone) !== phoneInput) return;
+                const [yStr, mStr] = (cust.monthKey || "2027_1").split('_');
+                const startPt = parseBookingEndpoint(cust.checkin || '', parseInt(yStr, 10) || 2027, parseInt(mStr, 10) || 1);
+                if (!startPt) return;
+                let endPt = parseBookingEndpoint(cust.checkout || '', startPt.year, startPt.month);
                 if (!endPt) endPt = { ...startPt, abs: startPt.abs + 120 };
                 if (endPt.abs <= startPt.abs) endPt.abs += 1440;
-                return { key: k, cust: c, inMs: startPt.abs * 60000, outMs: endPt.abs * 60000 };
-            })
-            .filter(Boolean);
 
-        if (!parsedMatches.length) {
-            resBox.innerHTML = `<span style="color:#d32f2f;">Không tìm thấy lịch đặt nào khớp với SĐT này ở <b>phòng này</b>.</span>`;
+                matches.push({
+                    roomId: room.id,
+                    roomName: room.name,
+                    custKey,
+                    cust,
+                    inMs: startPt.abs * 60000,
+                    outMs: endPt.abs * 60000
+                });
+            });
+        });
+
+        if (!matches.length) {
+            errBox.innerHTML = "Không tìm thấy lịch đặt phòng nào khớp với số điện thoại này.<br>Cần hỗ trợ, vui lòng gọi: <b>0962292229 / 0836859883</b>";
+            errBox.style.display = 'block';
             return;
         }
 
-        // CHỈ lấy đơn đang nằm trong khung hiệu lực: từ 10 phút trước check-in đến 30 phút sau check-out
-        const activeBooking = parsedMatches.find(b =>
+        // Ưu tiên: (1) Đơn đang trong khung hiệu lực, (2) Đơn sắp tới gần nhất, (3) Đơn mới nhất đã qua
+        let active = matches.find(b =>
             now >= (b.inMs - 10 * 60000) &&
             now <= (b.outMs + 30 * 60000) &&
             b.cust.liveStatus !== 'checked_out'
         );
 
-        if (!activeBooking) {
-            const upcoming = parsedMatches
-                .filter(b => b.inMs - 10 * 60000 > now)
+        let state = 'active';
+        if (!active) {
+            const upcoming = matches
+                .filter(b => b.inMs - 10 * 60000 > now && b.cust.liveStatus !== 'checked_out')
                 .sort((a, b) => a.inMs - b.inMs)[0];
-
             if (upcoming) {
-                resBox.innerHTML = `
-                    <b>Xin chào ${upcoming.cust.name}!</b><br>
-                    Giờ check-in của bạn: <b>${upcoming.cust.checkin}</b>.<br>
-                    <span style="color:#b26a00;">Mã Lockbox & cổng sẽ tự động mở trước giờ check-in <b>10 phút</b>.</span>
-                `;
+                active = upcoming;
+                state = 'upcoming';
             } else {
-                resBox.innerHTML = `<span style="color:#d32f2f;">Lượt đặt phòng của SĐT này tại phòng này đã hết giờ hoặc đã check-out nên mã đã tự động khóa.</span>`;
+                active = matches.sort((a, b) => b.outMs - a.outMs)[0];
+                state = 'expired';
             }
-            return;
         }
 
-        const cfg = roomConfigsCache[activeGuestRoomId] || {};
-        resBox.innerHTML = `
-            <b>Xin chào ${activeBooking.cust.name}!</b> (${activeBooking.cust.checkin} - ${activeBooking.cust.checkout})<br>
-            🚪 Mã cổng: <span class="secret-code">${cfg.gateCode || 'Chưa cập nhật'}</span><br>
-            🔑 Mã phòng / Lockbox: <span class="secret-code">${cfg.doorCode || 'Chưa cập nhật'}</span>
-            <div class="checkin-action-row">
-                <button class="btn-add-booking" style="background:#1565c0;" onclick="setGuestLiveStatus('${activeGuestRoomId}','${activeBooking.key}','checked_in')">✅ Tôi đã Check-in</button>
-                <button class="btn-add-booking" style="background:#6a1b9a;" onclick="setGuestLiveStatus('${activeGuestRoomId}','${activeBooking.key}','checked_out')">🚪 Tôi đã Check-out</button>
-            </div>
-        `;
+        const cfg = roomConfigsCache[active.roomId] || {};
+
+        document.getElementById('guestRoomName').innerText = `🏠 ${active.roomName}`;
+        document.getElementById('guestTimeRange').innerText = `${active.cust.checkin || ''} - ${active.cust.checkout || ''}`;
+
+        const codeBox = document.getElementById('guestCodeBox');
+        if (state === 'active') {
+            codeBox.className = 'code-box';
+            codeBox.innerHTML = `
+                <b>Xin chào ${active.cust.name || 'Quý khách'}!</b><br>
+                🚪 Mã cổng: <span class="secret-code">${cfg.gateCode || 'Chưa cập nhật'}</span><br>
+                🔑 Mã Lockbox / Phòng: <span class="secret-code">${cfg.doorCode || 'Chưa cập nhật'}</span>
+                <div class="checkin-action-row">
+                    <button class="btn-add-booking" style="background:#1565c0;" onclick="setGuestLiveStatus('${active.roomId}','${active.custKey}','checked_in')">✅ Tôi đã Check-in</button>
+                    <button class="btn-add-booking" style="background:#6a1b9a;" onclick="setGuestLiveStatus('${active.roomId}','${active.custKey}','checked_out')">🚪 Tôi đã Check-out</button>
+                </div>
+            `;
+        } else if (state === 'upcoming') {
+            codeBox.className = 'code-box locked';
+            codeBox.innerHTML = `
+                <b>Xin chào ${active.cust.name || 'Quý khách'}!</b><br>
+                Giờ check-in của bạn: <b>${active.cust.checkin}</b>.<br>
+                ⏳ Mã cổng &amp; Lockbox sẽ <b>tự động hiển thị trước giờ check-in 10 phút</b>. Bạn có thể xem trước hướng dẫn check-in bên dưới.
+            `;
+        } else {
+            codeBox.className = 'code-box locked';
+            codeBox.innerHTML = `
+                <b>Xin chào ${active.cust.name || 'Quý khách'}!</b><br>
+                Lượt đặt phòng này đã hết giờ hoặc đã check-out nên mã cổng / Lockbox đã tự động khóa.
+            `;
+        }
+
+        // Hướng dẫn check-in (ảnh & video riêng của phòng khách book)
+        document.getElementById('guestCheckinSteps').innerText =
+            cfg.checkinSteps || "Vui lòng liên hệ hotline hỗ trợ bên dưới nếu bạn cần hướng dẫn thêm.";
+
+        const ciImg = normalizeMediaUrl(cfg.checkinImageUrl);
+        const ciVid = normalizeMediaUrl(cfg.checkinVideoUrl);
+        let ciMedia = '';
+        if (ciImg) ciMedia += `<img src="${ciImg}" alt="Ảnh hướng dẫn check-in">`;
+        if (ciVid) ciMedia += `<video src="${ciVid}" controls playsinline></video>`;
+        document.getElementById('guestCheckinMedia').innerHTML = ciMedia;
+
+        resCard.style.display = 'block';
     }
 
     function setGuestLiveStatus(roomId, custKey, status) {
         db.ref(`rooms/${roomId}/customers/${custKey}/liveStatus`).set(status, () => {
             alert(status === 'checked_in' ? "✅ Đã cập nhật trạng thái: Đã check-in!" : "🚪 Đã cập nhật trạng thái: Đã check-out!");
-            const st = getRoomLiveStatus(roomId);
-            document.getElementById('detailRoomStateWrap').innerHTML = `<span class="room-state-pill ${st.cls}">Trạng thái hiện tại: ${st.label}</span>`;
+            if (status === 'checked_out') lookupGuestBooking();
         });
     }
 
@@ -848,8 +804,6 @@
         const cfg = roomConfigsCache[currentRoomId] || {};
         document.getElementById('cfgGateCode').value = cfg.gateCode || '';
         document.getElementById('cfgDoorCode').value = cfg.doorCode || '';
-        document.getElementById('cfgImageUrl').value = cfg.imageUrl || '';
-        document.getElementById('cfgVideoUrl').value = cfg.videoUrl || '';
         document.getElementById('cfgCheckinImageUrl').value = cfg.checkinImageUrl || '';
         document.getElementById('cfgCheckinVideoUrl').value = cfg.checkinVideoUrl || '';
         document.getElementById('cfgCheckinSteps').value = cfg.checkinSteps || '';
@@ -859,18 +813,16 @@
         const data = {
             gateCode: document.getElementById('cfgGateCode').value.trim(),
             doorCode: document.getElementById('cfgDoorCode').value.trim(),
-            imageUrl: normalizeMediaUrl(document.getElementById('cfgImageUrl').value.trim()),
-            videoUrl: normalizeMediaUrl(document.getElementById('cfgVideoUrl').value.trim()),
             checkinImageUrl: normalizeMediaUrl(document.getElementById('cfgCheckinImageUrl').value.trim()),
             checkinVideoUrl: normalizeMediaUrl(document.getElementById('cfgCheckinVideoUrl').value.trim()),
             checkinSteps: document.getElementById('cfgCheckinSteps').value.trim()
         };
         db.ref(`roomConfigs/${currentRoomId}`).set(data, (err) => {
-            if (!err) alert("✅ Đã lưu cấu hình Trang Khách & Mã Check-in!");
+            if (!err) alert("✅ Đã lưu mã Lockbox & hướng dẫn check-in!");
         });
     }
 
-    // --- CÁC HÀM ADMIN CŨ (GIỮ NGUYÊN) ---
+    // --- CÁC HÀM ADMIN ---
     function initRoomDataListeners() {
         const select = document.getElementById('globalRoomSelect');
         currentRoomId = select.value;
@@ -894,7 +846,7 @@
         if (tabId === 'tabFreeSlots') renderAutoFreeSlots();
         if (tabId === 'tabStats') renderStatsAndExpenses();
         if (tabId === 'tabAllRoomsSummary') renderAllRoomsSummary();
-        if (tabId === 'tabGuestConfig') { loadRoomConfigIntoForm(); renderGuestRoomCards('adminPreviewRoomGrid'); }
+        if (tabId === 'tabGuestConfig') loadRoomConfigIntoForm();
     }
 
     function parseMoneyInput(val) {
@@ -922,11 +874,6 @@
         const clamped = Math.max(0, Math.min(1440, minsFromDayStart));
         const h = Math.floor(clamped / 60), m = clamped % 60;
         return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, '0')}`;
-    }
-    function formatHalfHourIndex(year, month, day, idx) {
-        const dt = new Date(year, month - 1, day); dt.setMinutes(dt.getMinutes() + idx * 30);
-        const totalMins = dt.getHours() * 60 + dt.getMinutes();
-        return `${String(Math.floor(totalMins / 60)).padStart(2, '0')}h${String(totalMins % 60).padStart(2, '0')} (${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')})`;
     }
     function parseBookingEndpoint(rawStr, fallbackYear, fallbackMonth) {
         if (!rawStr) return null;
