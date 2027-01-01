@@ -105,6 +105,13 @@
         .secret-code { font-size: 19px; font-weight: 700; color: #d32f2f; letter-spacing: 1px; }
         .checkin-action-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
+
+        .parking-notice-box {
+            background: #fff3e0; border: 1.5px solid #ffb74d; border-radius: 14px;
+            padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.6;
+            color: #bf360c; font-weight: 700; text-align: center;
+        }
+
         .checkin-guide-box {
             background: #fff9fa; border: 1.5px solid #ffd0d7; border-radius: 14px; padding: 16px;
         }
@@ -241,7 +248,7 @@
         <p>Vui lòng chọn vai trò để tiếp tục</p>
         <div class="role-btn-group">
             <button class="btn-role btn-role-guest" onclick="enterGuestMode()">🌸 Tôi là Khách hàng</button>
-            <button class="btn-role btn-role-admin" onclick="showAdminPasswordBox()">🐾 Nana cutephomaique</button>
+            <button class="btn-role btn-role-admin" onclick="showAdminPasswordBox()">🔐 Tôi là Chủ Homestay</button>
         </div>
         <div class="admin-pw-box" id="adminPwBox">
             <input type="password" id="adminPwInput" placeholder="Nhập mật khẩu Chủ..." onkeydown="if(event.key==='Enter') verifyAdminLogin()">
@@ -285,6 +292,11 @@
 
         <!-- 1. MÃ LOCKBOX / CỔNG -->
         <div class="code-box" id="guestCodeBox"></div>
+
+        <!-- LƯU Ý DÂY THẺ GỬI XE -->
+        <div class="parking-notice-box">
+            ‼️Dây thẻ (TRONG LOCKBOX) cậu vào cổng xong treo luôn ở TAY LÁI XE hoặc GƯƠNG XE giúp home để không bị thu phí gửi xe nhé ạ‼️
+        </div>
 
         <!-- 2. HƯỚNG DẪN CHECK-IN (ẢNH & VIDEO) -->
         <div class="checkin-guide-box">
