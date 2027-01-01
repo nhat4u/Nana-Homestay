@@ -64,28 +64,56 @@
             font-size: 12px; font-weight: 700;
         }
 
+        /* LỜI CHÀO KHÁCH ĐẸP */
+        .guest-welcome-banner {
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe3e8 100%);
+            border: 1.5px solid #ffc2cc;
+            border-radius: 14px;
+            padding: 12px 18px;
+            margin-bottom: 14px;
+            text-align: center;
+            color: #8a4a53;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
         .code-box {
             background: #e8f5e9; border: 1.5px solid #a5d6a7; border-radius: 14px;
-            padding: 16px; margin-bottom: 16px; line-height: 1.7; font-size: 14px;
+            padding: 16px; margin-bottom: 14px; line-height: 1.7; font-size: 14px;
         }
         .code-box.locked {
             background: #fff8e1; border-color: #ffe082; color: #7a5200;
         }
-        .secret-code { font-size: 19px; font-weight: 700; color: #d32f2f; letter-spacing: 1px; }
-        .checkin-action-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .section-card {
+            border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; line-height: 1.65;
+        }
+        .section-gate {
+            background: #fff9fa; border: 1.5px solid #ffd0d7;
+        }
+        .section-lockbox {
+            background: #e8f5e9; border: 1.5px solid #a5d6a7;
+        }
+        .section-actions {
+            background: #fafafa; border: 1.5px solid #e6e6e6; text-align: center;
+        }
+        .section-label {
+            font-size: 13px; font-weight: 700; margin-bottom: 4px;
+        }
+        .secret-code { font-size: 19px; font-weight: 700; color: #d32f2f; letter-spacing: 0.5px; }
+        .checkin-action-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
         .btn-action {
-            color: white; border: none; padding: 9px 18px; border-radius: 8px;
-            font-weight: 700; cursor: pointer; font-size: 13px;
+            color: white; border: none; padding: 10px 20px; border-radius: 10px;
+            font-weight: 700; cursor: pointer; font-size: 13.5px;
         }
 
         .parking-notice-box {
             background: #fff3e0; border: 1.5px solid #ffb74d; border-radius: 14px;
-            padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.6;
+            padding: 12px 16px; margin-bottom: 12px; font-size: 13.5px; line-height: 1.6;
             color: #bf360c; font-weight: 700; text-align: center;
         }
 
         .checkin-guide-box {
-            background: #fff9fa; border: 1.5px solid #ffd0d7; border-radius: 14px; padding: 16px;
+            background: #fff9fa; border: 1.5px solid #ffd0d7; border-radius: 14px; padding: 16px; margin-bottom: 12px;
         }
         .checkin-guide-box h4 { color: var(--primary); font-size: 16px; margin-bottom: 8px; }
         .checkin-steps { font-size: 14px; line-height: 1.65; white-space: pre-line; color: #444; margin-bottom: 12px; }
@@ -129,17 +157,8 @@
             <span class="guest-time-badge" id="guestTimeRange"></span>
         </div>
 
-        <div class="code-box" id="guestCodeBox"></div>
-
-        <div class="parking-notice-box" id="guestParkingNotice" style="display: none;">
-            ‼️Dây thẻ (TRONG LOCKBOX) cậu vào cổng xong treo luôn ở TAY LÁI XE hoặc GƯƠNG XE giúp home để không bị thu phí gửi xe nhé ạ‼️
-        </div>
-
-        <div class="checkin-guide-box">
-            <h4>📖 Hướng dẫn Check-in</h4>
-            <div class="checkin-steps" id="guestCheckinSteps"></div>
-            <div class="media-box" id="guestCheckinMedia"></div>
-        </div>
+        <div id="guestWelcomeBanner" class="guest-welcome-banner"></div>
+        <div id="guestDynamicContent"></div>
 
         <div class="support-bar" style="margin-top:16px;">
             📞 SĐT hỗ trợ khách 24/7:
@@ -219,6 +238,22 @@
         return { year, month, day, mins, abs: toAbsoluteMinutes(year, month, day, mins) };
     }
 
+    function buildGuideHtml(cfg) {
+        const steps = cfg.checkinSteps || "Vui lòng liên hệ hotline hỗ trợ bên dưới nếu bạn cần hướng dẫn thêm.";
+        const ciImg = normalizeMediaUrl(cfg.checkinImageUrl);
+        const ciVid = normalizeMediaUrl(cfg.checkinVideoUrl);
+        let ciMedia = '';
+        if (ciImg) ciMedia += `<img src="${ciImg}" alt="Ảnh hướng dẫn check-in">`;
+        if (ciVid) ciMedia += `<video src="${ciVid}" controls playsinline></video>`;
+        return `
+            <div class="checkin-guide-box">
+                <h4>📖 Hướng dẫn Check-in</h4>
+                <div class="checkin-steps">${steps}</div>
+                <div class="media-box">${ciMedia}</div>
+            </div>
+        `;
+    }
+
     function lookupGuestBooking() {
         const phoneInput = normalizePhone(document.getElementById('guestPhoneLookup').value);
         const errBox = document.getElementById('guestErrorBox');
@@ -284,75 +319,68 @@
         }
 
         const cfg = roomConfigsCache[active.roomId] || {};
+        const guestName = active.cust.name || 'Quý khách';
+        const isCS1 = (active.roomId === 'cs1_p101' || active.roomId === 'cs1_p601');
+
         document.getElementById('guestRoomName').innerText = `🏠 ${active.roomName}`;
         document.getElementById('guestTimeRange').innerText = `${active.cust.checkin || ''} - ${active.cust.checkout || ''}`;
+        document.getElementById('guestWelcomeBanner').innerHTML = `🌸 Chào mừng <b>${guestName}</b> đến với Nana Homestay! Chúc cậu có những phút giây thật thư giãn ạ ✨`;
 
-        const parkingNotice = document.getElementById('guestParkingNotice');
-        parkingNotice.style.display = (active.roomId === 'cs1_p101' || active.roomId === 'cs1_p601') ? 'block' : 'none';
+        const container = document.getElementById('guestDynamicContent');
+        const guideHtml = buildGuideHtml(cfg);
 
-        const codeBox = document.getElementById('guestCodeBox');
         if (state === 'active') {
-            if (active.roomId === 'cs1_p101' || active.roomId === 'cs1_p601') {
-                codeBox.className = '';
-                codeBox.style.cssText = 'background:transparent; border:none; padding:0; margin-bottom:16px;';
-                codeBox.innerHTML = `
-                    <div style="background:#e8f5e9; border:1.5px solid #a5d6a7; border-radius:14px; padding:12px 16px; margin-bottom:10px; font-weight:700; color:#1b5e20;">
-                        Xin chào ${active.cust.name || 'Quý khách'}!
+            if (isCS1) {
+                container.innerHTML = `
+                    ${guideHtml}
+                    <div class="section-card section-gate">
+                        <div class="section-label" style="color:#8a4a53;">🚪 Mã cổng:</div>
+                        <div class="secret-code" style="font-size:16px; letter-spacing:0.2px;">${cfg.gateCode || 'Chưa cập nhật'}</div>
                     </div>
-                    <div style="background:#fff9fa; border:1.5px solid #ffd0d7; border-radius:14px; padding:14px 16px; margin-bottom:10px; line-height:1.6;">
-                        <div style="font-size:13px; color:#8a4a53; font-weight:700; margin-bottom:4px;">🚪 Mã cổng:</div>
-                        <div class="secret-code" style="font-size:16px; letter-spacing:0.3px;">${cfg.gateCode || 'Chưa cập nhật'}</div>
+                    <div class="parking-notice-box">
+                        LƯU Ý: ‼️Dây thẻ (TRONG LOCKBOX) cậu vào cổng xong treo luôn ở TAY LÁI XE hoặc GƯƠNG XE giúp home để không bị thu phí gửi xe nhé ạ‼️
                     </div>
-                    <div style="background:#e8f5e9; border:1.5px solid #a5d6a7; border-radius:14px; padding:14px 16px; margin-bottom:10px; line-height:1.6;">
-                        <div style="font-size:13px; color:#2e7d32; font-weight:700; margin-bottom:4px;">🔑 Mã Lockbox / Phòng:</div>
-                        <div class="secret-code" style="font-size:19px;">${cfg.doorCode || 'Chưa cập nhật'}</div>
+                    <div class="section-card section-lockbox">
+                        <div class="section-label" style="color:#2e7d32;">🔑 Mã Lockbox / Phòng:</div>
+                        <div class="secret-code">${cfg.doorCode || 'Chưa cập nhật'}</div>
                     </div>
-                    <div style="background:#ffffff; border:1.5px solid #e0e0e0; border-radius:14px; padding:12px 16px;">
-                        <div class="checkin-action-row" style="margin-top:0;">
+                    <div class="section-card section-actions">
+                        <div class="checkin-action-row">
                             <button class="btn-action" style="background:#1565c0;" onclick="setGuestLiveStatus('${active.roomId}','${active.custKey}','checked_in')">✅ Tôi đã Check-in</button>
                             <button class="btn-action" style="background:#6a1b9a;" onclick="setGuestLiveStatus('${active.roomId}','${active.custKey}','checked_out')">🚪 Tôi đã Check-out</button>
                         </div>
                     </div>
                 `;
             } else {
-                codeBox.className = 'code-box';
-                codeBox.style.cssText = '';
-                codeBox.innerHTML = `
-                    <b>Xin chào ${active.cust.name || 'Quý khách'}!</b><br>
-                    🚪 Mã cổng: <span class="secret-code">${cfg.gateCode || 'Chưa cập nhật'}</span><br>
-                    🔑 Mã Lockbox / Phòng: <span class="secret-code">${cfg.doorCode || 'Chưa cập nhật'}</span>
-                    <div class="checkin-action-row">
-                        <button class="btn-action" style="background:#1565c0;" onclick="setGuestLiveStatus('${active.roomId}','${active.custKey}','checked_in')">✅ Tôi đã Check-in</button>
-                        <button class="btn-action" style="background:#6a1b9a;" onclick="setGuestLiveStatus('${active.roomId}','${active.custKey}','checked_out')">🚪 Tôi đã Check-out</button>
+                // Các phòng khác (P205, P305, P201, P301) giữ nguyên
+                container.innerHTML = `
+                    <div class="code-box">
+                        🚪 Mã cổng: <span class="secret-code">${cfg.gateCode || 'Chưa cập nhật'}</span><br>
+                        🔑 Mã Lockbox / Phòng: <span class="secret-code">${cfg.doorCode || 'Chưa cập nhật'}</span>
+                        <div class="checkin-action-row" style="justify-content:flex-start; margin-top:12px;">
+                            <button class="btn-action" style="background:#1565c0;" onclick="setGuestLiveStatus('${active.roomId}','${active.custKey}','checked_in')">✅ Tôi đã Check-in</button>
+                            <button class="btn-action" style="background:#6a1b9a;" onclick="setGuestLiveStatus('${active.roomId}','${active.custKey}','checked_out')">🚪 Tôi đã Check-out</button>
+                        </div>
                     </div>
+                    ${guideHtml}
                 `;
             }
         } else if (state === 'upcoming') {
-            codeBox.style.cssText = '';
-            codeBox.className = 'code-box locked';
-            codeBox.innerHTML = `
-                <b>Xin chào ${active.cust.name || 'Quý khách'}!</b><br>
-                Giờ check-in của bạn: <b>${active.cust.checkin}</b>.<br>
-                ⏳ Mã cổng &amp; Lockbox sẽ <b>tự động hiển thị trước giờ check-in 10 phút</b>. Bạn có thể xem trước hướng dẫn check-in bên dưới.
+            container.innerHTML = `
+                <div class="code-box locked">
+                    Giờ check-in của bạn: <b>${active.cust.checkin}</b>.<br>
+                    ⏳ Mã cổng &amp; Lockbox sẽ <b>tự động hiển thị trước giờ check-in 10 phút</b>. Bạn có thể xem trước hướng dẫn check-in bên dưới.
+                </div>
+                ${guideHtml}
             `;
         } else {
-            codeBox.style.cssText = '';
-            codeBox.className = 'code-box locked';
-            codeBox.innerHTML = `
-                <b>Xin chào ${active.cust.name || 'Quý khách'}!</b><br>
-                Lượt đặt phòng này đã hết giờ hoặc đã check-out nên mã cổng / Lockbox đã tự động khóa.
+            container.innerHTML = `
+                <div class="code-box locked">
+                    Lượt đặt phòng này đã hết giờ hoặc đã check-out nên mã cổng / Lockbox đã tự động khóa.
+                </div>
+                ${guideHtml}
             `;
         }
-
-        document.getElementById('guestCheckinSteps').innerText =
-            cfg.checkinSteps || "Vui lòng liên hệ hotline hỗ trợ bên dưới nếu bạn cần hướng dẫn thêm.";
-
-        const ciImg = normalizeMediaUrl(cfg.checkinImageUrl);
-        const ciVid = normalizeMediaUrl(cfg.checkinVideoUrl);
-        let ciMedia = '';
-        if (ciImg) ciMedia += `<img src="${ciImg}" alt="Ảnh hướng dẫn check-in">`;
-        if (ciVid) ciMedia += `<video src="${ciVid}" controls playsinline></video>`;
-        document.getElementById('guestCheckinMedia').innerHTML = ciMedia;
 
         resCard.style.display = 'block';
     }
