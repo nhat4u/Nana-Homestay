@@ -52,9 +52,9 @@
         .month-picker-box select, .month-picker-box input[type="date"] { padding: 5px 8px; border-radius: 6px; border: 1px solid #ffd0d7; font-weight: 700; color: #5a3d42; outline: none; background: white; }
 
         .filter-search-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 15px; background: #fff0f3; padding: 10px 14px; border-radius: 12px; border: 1px dashed var(--primary); }
-        .filter-group { display: flex; align-items: center; gap: 8px; }
+        .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .filter-group label { font-weight: 700; color: var(--primary); font-size: 13px; }
-        .filter-group select { padding: 5px 10px; border-radius: 6px; border: 1px solid #ffd0d7; font-weight: 700; color: #5a3d42; outline: none; }
+        .filter-group select { padding: 5px 10px; border-radius: 6px; border: 1px solid #ffd0d7; font-weight: 700; color: #5a3d42; outline: none; background: white; }
         .search-box input { padding: 6px 12px; border: 1px solid #ffd0d7; border-radius: 8px; font-size: 13px; outline: none; min-width: 220px; }
 
         .table-container { overflow-x: auto; max-width: 100%; border: 1px solid #eee; border-radius: 10px; -webkit-overflow-scrolling: touch; }
@@ -123,6 +123,7 @@
         .btn-copy-room { background: white; color: var(--primary); border: 1px solid var(--primary); border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; }
         .free-slot-line { font-size: 13px; font-weight: 700; color: #1b5e20; background: #e8f5e9; padding: 7px 10px; border-radius: 8px; margin-bottom: 6px; }
         .free-slot-line.overnight { background: #e3f2fd; color: #0d47a1; }
+        .free-slot-line.busy { background: #ffebee; color: #c62828; }
         .free-slot-line.none { background: #f5f5f5; color: #757575; }
         .free-booking-meta { font-size: 11px; color: #666; line-height: 1.45; }
         .free-month-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
@@ -245,6 +246,8 @@
                     <option value="2027" selected>2027</option>
                     <option value="2028">2028</option>
                 </select>
+                <button class="btn-quick" onclick="document.getElementById('custFilterYear').value='2026'; renderCustomerTable();">Xem 2026</button>
+                <button class="btn-quick" onclick="document.getElementById('custFilterYear').value='2027'; renderCustomerTable();">Xem 2027</button>
             </div>
             <div class="search-box">
                 <input type="text" id="searchInput" placeholder="🔍 Tìm tên khách, SĐT, ngày..." oninput="renderCustomerTable()">
@@ -294,17 +297,17 @@
             <div class="month-picker-box" style="margin-bottom:0;">
                 <label for="freeSlotsMode">Chế độ:</label>
                 <select id="freeSlotsMode" onchange="onFreeModeChange()">
-                    <option value="day">Theo 1 ngày</option>
-                    <option value="month" selected>Cả tháng</option>
+                    <option value="day" selected>Theo 1 ngày</option>
+                    <option value="month">Cả tháng</option>
                     <option value="upcoming">Các ngày tới</option>
                 </select>
 
-                <span id="freeDayControls" style="display:none;">
+                <span id="freeDayControls">
                     <label for="freeSlotsDate">📅 Ngày:</label>
                     <input type="date" id="freeSlotsDate" onchange="renderAutoFreeSlots()">
                 </span>
 
-                <span id="freeMonthControls">
+                <span id="freeMonthControls" style="display:none;">
                     <label for="freeSlotsMonth">📅 Tháng:</label>
                     <select id="freeSlotsMonth" onchange="renderAutoFreeSlots()">
                         <option value="1" selected>Tháng 1</option>
@@ -338,14 +341,14 @@
 
                 <label for="freeSlotsScope">Phạm vi:</label>
                 <select id="freeSlotsScope" onchange="renderAutoFreeSlots()">
-                    <option value="current" selected>Chỉ phòng đang chọn</option>
-                    <option value="all">Tất cả phòng (CS1 - CS3)</option>
+                    <option value="all" selected>Tất cả phòng (CS1 - CS3)</option>
+                    <option value="current">Chỉ phòng đang chọn</option>
                 </select>
             </div>
             <button class="btn-copy-all" onclick="copyAllFreeSlotsText()">📋 Copy lịch trống</button>
         </div>
         <div class="quick-range-bar">
-            <button class="btn-quick active" id="btnQuickT1" onclick="jumpFreeMonth(2027, 1, this)">Tháng 1/2027</button>
+            <button class="btn-quick" onclick="jumpFreeMonth(2027, 1, this)">Tháng 1/2027</button>
             <button class="btn-quick" onclick="jumpFreeMonth(2027, 2, this)">Tháng 2/2027</button>
             <button class="btn-quick" onclick="jumpFreeMonth(2027, 3, this)">Tháng 3/2027</button>
             <button class="btn-quick" onclick="jumpFreeUpcoming(14, this)">14 ngày tới</button>
@@ -691,6 +694,23 @@
         return `${h1}h${min1} (${dStr}/${mStr})`;
     }
 
+    function parseBookingEndpoint(rawStr, fallbackYear, fallbackMonth) {
+        if (!rawStr) return null;
+        const mins = parseTimeToMinutes(rawStr);
+        if (mins === null) return null;
+
+        const dmMatch = rawStr.match(/([0-9]{1,2})\s*\/\s*([0-9]{1,2})/);
+        const day = dmMatch ? parseInt(dmMatch[1], 10) : null;
+        const month = dmMatch ? parseInt(dmMatch[2], 10) : fallbackMonth;
+        if (!day || !month) return null;
+
+        let year = fallbackYear;
+        if (fallbackMonth === 12 && month === 1) year = fallbackYear + 1;
+        if (fallbackMonth === 1 && month === 12) year = fallbackYear - 1;
+
+        return { year, month, day, mins, abs: toAbsoluteMinutes(year, month, day, mins) };
+    }
+
     function computeRoomFreeSlotsForDate(roomId, year, month, day, cleanBufferMins = 30) {
         const roomData = allRoomsDataCache[roomId] || {};
         const customersObj = roomData.customers || {};
@@ -706,40 +726,30 @@
         const dayBookingsSummary = [];
 
         Object.values(customersObj).forEach(cust => {
-            const inMins = parseTimeToMinutes(cust.checkin || '');
-            const outMins = parseTimeToMinutes(cust.checkout || '');
-            if (inMins === null || outMins === null) return;
-
             const mKey = cust.monthKey || `${year}_${month}`;
             const [yStr, mStr] = mKey.split('_');
-            const cYear = parseInt(yStr, 10) || year;
-            const cFallbackMonth = parseInt(mStr, 10) || month;
+            const baseYear = parseInt(yStr, 10) || year;
+            const baseMonth = parseInt(mStr, 10) || month;
 
-            const inDM = parseDayMonth(cust.checkin || '', cFallbackMonth);
-            const outDM = parseDayMonth(cust.checkout || '', inDM.month);
-            if (!inDM.day || !inDM.month) return;
+            const startPt = parseBookingEndpoint(cust.checkin || '', baseYear, baseMonth);
+            if (!startPt) return;
 
-            // Xử lý chuyển năm khi tháng check-out nhỏ hơn tháng check-in
-            let startYear = cYear;
-            let endYear = cYear;
-            if (outDM.month < inDM.month) endYear = cYear + 1;
-            if (inDM.month === 12 && month === 1 && cYear === year) startYear = year - 1;
-
-            const startAbs = toAbsoluteMinutes(startYear, inDM.month, inDM.day, inMins);
-            let endAbs = toAbsoluteMinutes(endYear, outDM.month || inDM.month, outDM.day || inDM.day, outMins);
-            if (endAbs <= startAbs) endAbs += 24 * 60;
+            let endPt = parseBookingEndpoint(cust.checkout || '', startPt.year, startPt.month);
+            if (!endPt) {
+                endPt = { ...startPt, abs: startPt.abs + 2 * 60 };
+            }
+            if (endPt.abs <= startPt.abs) {
+                endPt.abs += 24 * 60;
+            }
 
             bookings.push({
-                start: startAbs,
-                end: endAbs,
-                busyStart: startAbs,
-                busyEnd: endAbs + cleanBufferMins
+                start: startPt.abs,
+                end: endPt.abs,
+                busyStart: startPt.abs,
+                busyEnd: endPt.abs + cleanBufferMins
             });
 
-            const touchesTargetDay =
-                (inDM.day === day && inDM.month === month) ||
-                (startAbs < dayEndAbs && endAbs > dayStartAbs);
-
+            const touchesTargetDay = startPt.abs < dayEndAbs && endPt.abs > dayStartAbs;
             if (touchesTargetDay) {
                 dayBookingsSummary.push(`${cust.name || 'Khách'} (${cust.checkin || '?'} - ${cust.checkout || '?'})`);
             }
@@ -786,6 +796,8 @@
         const overnightBusy = bookings.some(b => b.start < nextMorning10Abs && b.end > night22Abs);
         if (!overnightBusy) {
             segments.push({ text: "Trống qua đêm", type: "overnight" });
+        } else {
+            segments.push({ text: "Kín qua đêm", type: "busy" });
         }
 
         if (!segments.length) {
@@ -875,8 +887,8 @@
             roomsToRender.forEach(room => {
                 const info = computeRoomFreeSlotsForDate(room.id, year, month, day, 30);
                 const linesHtml = info.segments.map(seg => {
-                    const cls = seg.type === 'overnight' ? 'overnight' : (seg.type === 'none' ? 'none' : '');
-                    const icon = seg.type === 'none' ? '⚪' : '🟢';
+                    const cls = seg.type === 'overnight' ? 'overnight' : (seg.type === 'busy' ? 'busy' : (seg.type === 'none' ? 'none' : ''));
+                    const icon = seg.type === 'busy' ? '🔴' : (seg.type === 'none' ? '⚪' : '🟢');
                     return `<div class="free-slot-line ${cls}">${icon} ${seg.text}</div>`;
                 }).join("");
                 const metaText = info.dayBookingsSummary.length
