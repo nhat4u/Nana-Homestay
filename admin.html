@@ -1,3 +1,5 @@
+
+100%
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -293,8 +295,8 @@
         <!-- 1. MÃ LOCKBOX / CỔNG -->
         <div class="code-box" id="guestCodeBox"></div>
 
-        <!-- LƯU Ý DÂY THẺ GỬI XE -->
-        <div class="parking-notice-box">
+        <!-- LƯU Ý DÂY THẺ GỬI XE (CHỈ HIỆN CHO P101 & P601) -->
+        <div class="parking-notice-box" id="guestParkingNotice" style="display: none;">
             ‼️Dây thẻ (TRONG LOCKBOX) cậu vào cổng xong treo luôn ở TAY LÁI XE hoặc GƯƠNG XE giúp home để không bị thu phí gửi xe nhé ạ‼️
         </div>
 
@@ -761,6 +763,11 @@
 
         document.getElementById('guestRoomName').innerText = `🏠 ${active.roomName}`;
         document.getElementById('guestTimeRange').innerText = `${active.cust.checkin || ''} - ${active.cust.checkout || ''}`;
+
+        const parkingNotice = document.getElementById('guestParkingNotice');
+        if (parkingNotice) {
+            parkingNotice.style.display = (active.roomId === 'cs1_p101' || active.roomId === 'cs1_p601') ? 'block' : 'none';
+        }
 
         const codeBox = document.getElementById('guestCodeBox');
         if (state === 'active') {
