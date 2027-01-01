@@ -115,6 +115,7 @@
         .quick-range-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
         .btn-quick { background: #fff0f3; color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
         .btn-quick.active { background: var(--primary); color: white; }
+        .btn-migrate { background: #fff8e1; color: #b26a00; border: 1px solid #ffb300; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
         .btn-copy-all { background: #2e7d32; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12px; }
         .free-slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 14px; }
         .free-room-card { background: #fff9fa; border: 1.5px solid #ffd0d7; border-radius: 12px; padding: 12px; }
@@ -248,6 +249,7 @@
                 </select>
                 <button class="btn-quick" onclick="document.getElementById('custFilterYear').value='2026'; renderCustomerTable();">Xem 2026</button>
                 <button class="btn-quick" onclick="document.getElementById('custFilterYear').value='2027'; renderCustomerTable();">Xem 2027</button>
+                <button class="btn-migrate" onclick="migrateJan2026To2027()">🔄 Dời 1/2026 → 1/2027</button>
             </div>
             <div class="search-box">
                 <input type="text" id="searchInput" placeholder="🔍 Tìm tên khách, SĐT, ngày..." oninput="renderCustomerTable()">
@@ -588,6 +590,64 @@
             if (oldExpSnap.exists()) { updates['rooms/cs1_p101/expenses'] = oldExpSnap.val(); updates['expenses'] = null; hasOldData = true; }
             if (hasOldData) await db.ref().update(updates);
         } catch (e) { console.error(e); }
+    }
+
+    async function migrateJan2026To2027() {
+        if (!confirm("Chuyển toàn bộ đơn, chi phí và lịch đang lưu ở Tháng 1/2026 sang Tháng 1/2027?")) return;
+        const roomsSnap = await db.ref('rooms').once('value');
+        const rooms = roomsSnap.val() || {};
+        const updates = {};
+        let count = 0;
+
+        Object.keys(rooms).forEach(roomId => {
+            const room = rooms[roomId] || {};
+
+            const customers = room.customers || {};
+            Object.keys(customers).forEach(ck => {
+                const c = customers[ck];
+                if (c.monthKey === '2026_1') {
+                    updates[`rooms/${roomId}/customers/${ck}/monthKey`] = '2027_1';
+                    if (Array.isArray(c.bookedSlots)) {
+                        const newSlots = c.bookedSlots.map(s => {
+                            if (s && s.monthKey === '2026_1') {
+                                return { ...s, monthKey: '2027_1' };
+                            }
+                            return s;
+                        });
+                        updates[`rooms/${roomId}/customers/${ck}/bookedSlots`] = newSlots;
+                    }
+                    count++;
+                }
+            });
+
+            const expenses = room.expenses || {};
+            Object.keys(expenses).forEach(ek => {
+                if (expenses[ek].monthKey === '2026_1') {
+                    updates[`rooms/${roomId}/expenses/${ek}/monthKey`] = '2027_1';
+                }
+            });
+
+            if (room.schedules && room.schedules['2026_1']) {
+                const oldSched = room.schedules['2026_1'];
+                const existing2027 = room.schedules['2027_1'] || {};
+                updates[`rooms/${roomId}/schedules/2027_1`] = { ...existing2027, ...oldSched };
+                updates[`rooms/${roomId}/schedules/2026_1`] = null;
+            }
+        });
+
+        if (Object.keys(updates).length > 0) {
+            await db.ref().update(updates);
+            alert(`✅ Đã chuyển xong ${count} đơn và toàn bộ lịch/chi phí từ 1/2026 sang 1/2027!`);
+            document.getElementById('custFilterYear').value = '2027';
+            document.getElementById('custFilterMonth').value = '1';
+            renderCustomerTable();
+            renderMonthlySchedule();
+            renderAutoFreeSlots();
+            renderStatsAndExpenses();
+            renderAllRoomsSummary();
+        } else {
+            alert("Không còn dữ liệu nào ở 2026_1 để chuyển.");
+        }
     }
 
     function initRoomDataListeners() {
@@ -1083,17 +1143,24 @@
         const inDM = parseDayMonth(checkin, filterMonth);
         const outDM = parseDayMonth(checkout, inDM.month);
 
+        let bookingYear = filterYear;
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth() + 1;
+        if (inDM.month === 1 && currentMonth === 12 && bookingYear === currentYear) {
+            bookingYear = currentYear + 1;
+        }
+
         const inHour = inMins !== null ? Math.floor(inMins / 60) : null;
         const outHour = outMins !== null ? Math.ceil(outMins / 60) : null;
 
         if (totalBill === 0 && inHour !== null && outHour !== null) {
-            totalBill = calculatePrice(inHour, inDM.day, inDM.month, outHour, outDM.day, outDM.month, filterYear);
+            totalBill = calculatePrice(inHour, inDM.day, inDM.month, outHour, outDM.day, outDM.month, bookingYear);
         }
 
         const { allSlots } = buildBookingHalfHourSlots(
             inMins, inDM.day, inDM.month,
             outMins, outDM.day, outDM.month,
-            filterYear
+            bookingYear
         );
 
         let scheduleUpdates = {};
@@ -1107,7 +1174,7 @@
             bookDate: todayStr,
             totalBill, paid,
             minibar: "", cleaner: "", note,
-            monthKey: `${filterYear}_${inDM.month || filterMonth}`,
+            monthKey: `${bookingYear}_${inDM.month || filterMonth}`,
             bookedSlots: allSlots.map(s => ({ monthKey: s.monthKey, slotKey: s.slotKey }))
         };
         db.ref(`rooms/${currentRoomId}/customers`).push(newBooking, (error) => {
