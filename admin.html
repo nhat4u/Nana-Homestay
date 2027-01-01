@@ -27,26 +27,6 @@
         .tab-content { display: none; background: white; padding: 15px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
         .tab-content.active { display: block; }
 
-        #tabHomeView { padding: 10px; background: #fff0f3; border-radius: 15px; }
-        
-        .admin-clean-container { max-width: 500px; margin: 0 auto; background: white; padding: 15px; border-radius: 15px; border: 1px solid #ffd0d7; }
-        .date-picker-box-admin { background: #ffe3e8; border: 2px solid var(--primary); border-radius: 12px; padding: 10px; text-align: center; margin-bottom: 15px; }
-        .date-picker-box-admin label { display: block; font-weight: 700; color: var(--primary); font-size: 13px; margin-bottom: 5px; }
-        .date-picker-box-admin input { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--primary); font-weight: 700; color: #5a3d42; font-size: 14px; text-align: center; background: white; outline: none; }
-
-        .task-card { background: #fafafa; border-radius: 12px; padding: 12px; border: 2px solid #eee; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
-        .task-card.done-card { background: #f6ffed; border-color: #b7eb8f; }
-        .room-title { font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-        .task-details { font-size: 12px; line-height: 1.5; color: #444; margin-bottom: 8px; background: white; padding: 8px; border-radius: 8px; border: 1px solid #ddd; }
-        
-        .note-box { margin-bottom: 8px; }
-        .note-box label { display: block; font-size: 11px; font-weight: 700; color: #8a626a; margin-bottom: 3px; }
-        .admin-note-input { width: 100%; padding: 7px; border: 1px solid #ffd0d7; border-radius: 6px; font-size: 12px; outline: none; background: #fffbe6; }
-
-        .status-badge-admin { padding: 8px; border-radius: 8px; font-weight: 700; font-size: 13px; text-align: center; }
-        .badge-done { background: #f6ffed; color: #389e0d; border: 1px solid #b7eb8f; }
-        .badge-pending { background: #fffbe6; color: #d48806; border: 1px solid #ffe58f; }
-
         .month-picker-box { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; background: #fff0f3; padding: 8px 12px; border-radius: 10px; border: 1px dashed var(--primary); width: fit-content; flex-wrap: wrap; }
         .month-picker-box label { font-weight: 700; color: var(--primary); font-size: 13px; }
         .month-picker-box select, .month-picker-box input[type="date"] { padding: 5px 8px; border-radius: 6px; border: 1px solid #ffd0d7; font-weight: 700; color: #5a3d42; outline: none; background: white; }
@@ -179,7 +159,6 @@
         <button class="tab-btn" onclick="switchTab(event, 'tabFreeSlots')">✨ 3. Lịch Trống Tự Động</button>
         <button class="tab-btn" onclick="switchTab(event, 'tabStats')">💰 4. Thống Kê Thu Chi (Phòng)</button>
         <button class="tab-btn" onclick="switchTab(event, 'tabAllRoomsSummary')">📊 5. Tổng Doanh Thu & Chi Tổng</button>
-        <button class="tab-btn" onclick="switchTab(event, 'tabHomeView')">🧹 6. Quản Lý Dọn Dẹp</button>
     </div>
 
     <!-- TAB 1 -->
@@ -461,20 +440,6 @@
             </table>
         </div>
     </div>
-
-    <!-- TAB 6: QUẢN LÝ DỌN DẸP -->
-    <div id="tabHomeView" class="tab-content">
-        <div class="admin-clean-container">
-            <h3 style="color: var(--primary); text-align: center; margin-bottom: 12px; font-size: 16px;">🧹 Quản Lý & Ghi Chú Dọn Phòng (Tất cả cơ sở)</h3>
-            <div class="date-picker-box-admin">
-                <label for="adminFilterDate">📅 Chọn ngày xem:</label>
-                <input type="date" id="adminFilterDate" onchange="renderAdminCleaningTasks()">
-            </div>
-            <div id="adminTaskList">
-                <div style="text-align:center; padding: 20px; color: #666;">Đang tải dữ liệu dọn...</div>
-            </div>
-        </div>
-    </div>
 </div>
 
 <!-- MODAL SỬA ĐƠN BOOK -->
@@ -562,8 +527,6 @@
         const mm = String(today.getMonth() + 1).padStart(2, '0');
         const dd = String(today.getDate()).padStart(2, '0');
         const todayIso = `${yyyy}-${mm}-${dd}`;
-        const dateInput = document.getElementById('adminFilterDate');
-        if (dateInput) dateInput.value = todayIso;
         const freeInput = document.getElementById('freeSlotsDate');
         if (freeInput) freeInput.value = todayIso;
         onFreeModeChange();
@@ -605,7 +568,6 @@
             allRoomsDataCache = snapshot.val() || {};
             renderStatsAndExpenses();
             renderAllRoomsSummary();
-            renderAdminCleaningTasks();
             renderAutoFreeSlots();
         });
     }
@@ -621,7 +583,6 @@
         if (tabId === 'tabFreeSlots') renderAutoFreeSlots();
         if (tabId === 'tabStats') renderStatsAndExpenses();
         if (tabId === 'tabAllRoomsSummary') renderAllRoomsSummary();
-        if (tabId === 'tabHomeView') renderAdminCleaningTasks();
     }
 
     function parseMoneyInput(val) {
@@ -1412,66 +1373,6 @@
         document.getElementById('allTotalIncome').innerText = formatK(grandTotalIncome);
         document.getElementById('allTotalExpense').innerText = formatK(grandTotalExpense);
         document.getElementById('allNetProfit').innerText = formatK(grandTotalIncome - grandTotalExpense);
-    }
-
-    function renderAdminCleaningTasks() {
-        const taskList = document.getElementById('adminTaskList');
-        if (!taskList) return;
-        taskList.innerHTML = "";
-
-        const selectedDateStr = document.getElementById('adminFilterDate').value;
-        if (!selectedDateStr) return;
-        const [y, m, d] = selectedDateStr.split('-');
-        const targetDayStr = `${d}/${m}`;
-        const targetDayAlt = `${parseInt(d, 10)}/${parseInt(m, 10)}`;
-
-        let hasTask = false;
-
-        ALL_ROOMS.forEach(room => {
-            let roomData = allRoomsDataCache[room.id] || {};
-            let customers = roomData.customers || {};
-
-            Object.keys(customers).forEach(custKey => {
-                let cust = customers[custKey];
-                let checkoutStr = cust.checkout || "";
-                const matchesDay = checkoutStr.includes(targetDayStr) || checkoutStr.includes(targetDayAlt);
-
-                if (cust.cleaner && matchesDay) {
-                    hasTask = true;
-                    let isDone = cust.cleanStatus === 'done';
-
-                    let card = document.createElement('div');
-                    card.className = `task-card ${isDone ? 'done-card' : ''}`;
-                    card.innerHTML = `
-                        <div class="room-title">
-                            🏠 ${room.name}
-                            <span>${isDone ? '✅ Đã dọn xong' : '🟡 Chưa dọn'}</span>
-                        </div>
-                        <div class="task-details">
-                            👤 <b>Khách:</b> ${cust.name || 'Khách'}<br>
-                            🧹 <b>Phụ trách:</b> ${cust.cleaner}<br>
-                            🚪 <b>Giờ Check-out:</b> ${cust.checkout || 'Chưa rõ'}
-                        </div>
-                        <div class="note-box">
-                            <label>📝 Ghi chú:</label>
-                            <input type="text" class="admin-note-input" value="${cust.cleanNote || ''}" placeholder="Nhập ghi chú (VD: thêm giờ, ra muộn...)" onchange="updateAdminCleanNote('${room.id}', '${custKey}', this.value)">
-                        </div>
-                        <div class="status-badge-admin ${isDone ? 'badge-done' : 'badge-pending'}">
-                            ${isDone ? `✅ ${cust.cleaner} đã bấm dọn xong` : `⏳ ${cust.cleaner} đang chuẩn bị / chưa dọn`}
-                        </div>
-                    `;
-                    taskList.appendChild(card);
-                }
-            });
-        });
-
-        if (!hasTask) {
-            taskList.innerHTML = `<div style="text-align:center; padding: 20px; color: #888;">Không có phòng nào phân công dọn vào ngày ${targetDayStr}.</div>`;
-        }
-    }
-
-    function updateAdminCleanNote(roomId, custKey, val) {
-        db.ref(`rooms/${roomId}/customers/${custKey}/cleanNote`).set(val);
     }
 </script>
 
