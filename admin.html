@@ -111,7 +111,10 @@
         .btn-add-row { background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12px; margin-top: 10px; display: inline-block; }
 
         /* LỊCH TRỐNG TỰ ĐỘNG */
-        .free-slots-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+        .free-slots-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+        .quick-range-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .btn-quick { background: #fff0f3; color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .btn-quick.active { background: var(--primary); color: white; }
         .btn-copy-all { background: #2e7d32; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12px; }
         .free-slots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 14px; }
         .free-room-card { background: #fff9fa; border: 1.5px solid #ffd0d7; border-radius: 12px; padding: 12px; }
@@ -122,7 +125,10 @@
         .free-slot-line.overnight { background: #e3f2fd; color: #0d47a1; }
         .free-slot-line.none { background: #f5f5f5; color: #757575; }
         .free-booking-meta { font-size: 11px; color: #666; line-height: 1.45; }
-        .free-export-box { width: 100%; min-height: 130px; padding: 10px; border-radius: 10px; border: 1px solid #ffd0d7; font-size: 12px; background: #fafafa; outline: none; resize: vertical; }
+        .free-month-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 14px; }
+        .free-month-table th, .free-month-table td { border: 1px solid #ffd0d7; padding: 6px 8px; text-align: left; vertical-align: top; }
+        .free-month-table th { background: #ffe3e8; color: var(--primary); white-space: nowrap; }
+        .free-export-box { width: 100%; min-height: 140px; padding: 10px; border-radius: 10px; border: 1px solid #ffd0d7; font-size: 12px; background: #fafafa; outline: none; resize: vertical; }
 
         .edit-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
         .edit-card { background: white; width: 90%; max-width: 420px; border-radius: 15px; padding: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
@@ -180,16 +186,23 @@
         <div class="month-picker-box">
             <label for="selectMonth">📅 Chọn Tháng:</label>
             <select id="selectMonth" onchange="renderMonthlySchedule()">
+                <option value="1" selected>Tháng 1</option>
+                <option value="2">Tháng 2</option>
+                <option value="3">Tháng 3</option>
+                <option value="4">Tháng 4</option>
+                <option value="5">Tháng 5</option>
+                <option value="6">Tháng 6</option>
+                <option value="7">Tháng 7</option>
+                <option value="8">Tháng 8</option>
                 <option value="9">Tháng 9</option>
                 <option value="10">Tháng 10</option>
                 <option value="11">Tháng 11</option>
                 <option value="12">Tháng 12</option>
-                <option value="1" selected>Tháng 1</option>
-                <option value="2">Tháng 2</option>
             </select>
             <select id="selectYear" onchange="renderMonthlySchedule()">
-                <option value="2026" selected>2026</option>
-                <option value="2027">2027</option>
+                <option value="2026">2026</option>
+                <option value="2027" selected>2027</option>
+                <option value="2028">2028</option>
             </select>
         </div>
         <p style="font-size:11px; color:#8a626a; margin-bottom:8px;"> 🟢 <b>Trống</b> & 🔴 <b>Đã có khách</b></p>
@@ -214,16 +227,23 @@
             <div class="filter-group">
                 <label for="custFilterMonth">📅 Lọc xem Tháng:</label>
                 <select id="custFilterMonth" onchange="renderCustomerTable()">
+                    <option value="1" selected>Tháng 1</option>
+                    <option value="2">Tháng 2</option>
+                    <option value="3">Tháng 3</option>
+                    <option value="4">Tháng 4</option>
+                    <option value="5">Tháng 5</option>
+                    <option value="6">Tháng 6</option>
+                    <option value="7">Tháng 7</option>
+                    <option value="8">Tháng 8</option>
                     <option value="9">Tháng 9</option>
                     <option value="10">Tháng 10</option>
                     <option value="11">Tháng 11</option>
                     <option value="12">Tháng 12</option>
-                    <option value="1" selected>Tháng 1</option>
-                    <option value="2">Tháng 2</option>
                 </select>
                 <select id="custFilterYear" onchange="renderCustomerTable()">
                     <option value="2026">2026</option>
                     <option value="2027" selected>2027</option>
+                    <option value="2028">2028</option>
                 </select>
             </div>
             <div class="search-box">
@@ -272,20 +292,69 @@
     <div id="tabFreeSlots" class="tab-content">
         <div class="free-slots-toolbar">
             <div class="month-picker-box" style="margin-bottom:0;">
-                <label for="freeSlotsDate">📅 Ngày check lịch trống:</label>
-                <input type="date" id="freeSlotsDate" onchange="renderAutoFreeSlots()">
+                <label for="freeSlotsMode">Chế độ:</label>
+                <select id="freeSlotsMode" onchange="onFreeModeChange()">
+                    <option value="day">Theo 1 ngày</option>
+                    <option value="month" selected>Cả tháng</option>
+                    <option value="upcoming">Các ngày tới</option>
+                </select>
+
+                <span id="freeDayControls" style="display:none;">
+                    <label for="freeSlotsDate">📅 Ngày:</label>
+                    <input type="date" id="freeSlotsDate" onchange="renderAutoFreeSlots()">
+                </span>
+
+                <span id="freeMonthControls">
+                    <label for="freeSlotsMonth">📅 Tháng:</label>
+                    <select id="freeSlotsMonth" onchange="renderAutoFreeSlots()">
+                        <option value="1" selected>Tháng 1</option>
+                        <option value="2">Tháng 2</option>
+                        <option value="3">Tháng 3</option>
+                        <option value="4">Tháng 4</option>
+                        <option value="5">Tháng 5</option>
+                        <option value="6">Tháng 6</option>
+                        <option value="7">Tháng 7</option>
+                        <option value="8">Tháng 8</option>
+                        <option value="9">Tháng 9</option>
+                        <option value="10">Tháng 10</option>
+                        <option value="11">Tháng 11</option>
+                        <option value="12">Tháng 12</option>
+                    </select>
+                    <select id="freeSlotsYear" onchange="renderAutoFreeSlots()">
+                        <option value="2026">2026</option>
+                        <option value="2027" selected>2027</option>
+                        <option value="2028">2028</option>
+                    </select>
+                </span>
+
+                <span id="freeUpcomingControls" style="display:none;">
+                    <label for="freeUpcomingDays">Khoảng:</label>
+                    <select id="freeUpcomingDays" onchange="renderAutoFreeSlots()">
+                        <option value="7">7 ngày tới</option>
+                        <option value="14" selected>14 ngày tới</option>
+                        <option value="30">30 ngày tới</option>
+                    </select>
+                </span>
+
                 <label for="freeSlotsScope">Phạm vi:</label>
                 <select id="freeSlotsScope" onchange="renderAutoFreeSlots()">
-                    <option value="all" selected>Tất cả phòng (CS1 - CS3)</option>
-                    <option value="current">Chỉ phòng đang chọn</option>
+                    <option value="current" selected>Chỉ phòng đang chọn</option>
+                    <option value="all">Tất cả phòng (CS1 - CS3)</option>
                 </select>
             </div>
-            <button class="btn-copy-all" onclick="copyAllFreeSlotsText()">📋 Copy toàn bộ lịch trống</button>
+            <button class="btn-copy-all" onclick="copyAllFreeSlotsText()">📋 Copy lịch trống</button>
+        </div>
+        <div class="quick-range-bar">
+            <button class="btn-quick active" id="btnQuickT1" onclick="jumpFreeMonth(2027, 1, this)">Tháng 1/2027</button>
+            <button class="btn-quick" onclick="jumpFreeMonth(2027, 2, this)">Tháng 2/2027</button>
+            <button class="btn-quick" onclick="jumpFreeMonth(2027, 3, this)">Tháng 3/2027</button>
+            <button class="btn-quick" onclick="jumpFreeUpcoming(14, this)">14 ngày tới</button>
+            <button class="btn-quick" onclick="jumpFreeUpcoming(30, this)">30 ngày tới</button>
         </div>
         <p style="font-size:12px; color:#666; margin-bottom:12px;">
-            Khung ban ngày: <b>10h30 - 21h30</b> (đã trừ <b>30 phút dọn</b>). Qua đêm: <b>22h - 10h hôm sau</b>.
+            Khung ban ngày: <b>10h30 - 21h30</b> (đã trừ <b>30 phút dọn</b>). Qua đêm: <b>Trống qua đêm</b> (22h - 10h hôm sau).
         </p>
-        <div class="free-slots-grid" id="freeSlotsGrid"></div>
+        <div id="freeSlotsBody"></div>
         <label style="display:block; font-weight:700; color:var(--primary); font-size:13px; margin-bottom:6px;">
             📝 Văn bản sẵn để gửi khách / đăng lịch:
         </label>
@@ -297,16 +366,23 @@
         <div class="month-picker-box">
             <label for="statFilterMonth">📅 Xem Thống Kê Tháng:</label>
             <select id="statFilterMonth" onchange="renderStatsAndExpenses()">
+                <option value="1" selected>Tháng 1</option>
+                <option value="2">Tháng 2</option>
+                <option value="3">Tháng 3</option>
+                <option value="4">Tháng 4</option>
+                <option value="5">Tháng 5</option>
+                <option value="6">Tháng 6</option>
+                <option value="7">Tháng 7</option>
+                <option value="8">Tháng 8</option>
                 <option value="9">Tháng 9</option>
                 <option value="10">Tháng 10</option>
                 <option value="11">Tháng 11</option>
                 <option value="12">Tháng 12</option>
-                <option value="1" selected>Tháng 1</option>
-                <option value="2">Tháng 2</option>
             </select>
             <select id="statFilterYear" onchange="renderStatsAndExpenses()">
                 <option value="2026">2026</option>
                 <option value="2027" selected>2027</option>
+                <option value="2028">2028</option>
             </select>
         </div>
         <div class="stats-grid">
@@ -315,7 +391,7 @@
             <div class="stat-card"><h3>DOANH THU THỰC TẾ</h3><div class="val" style="color: var(--primary);" id="statNetProfit">0k</div></div>
         </div>
         <div class="expense-section">
-            <div class="expense-header-title" id="expenseTitleText">Chi phí phát sinh T12</div>
+            <div class="expense-header-title" id="expenseTitleText">Chi phí phát sinh T1</div>
             <div class="table-container">
                 <table class="expense-table">
                     <thead>
@@ -343,16 +419,23 @@
         <div class="month-picker-box">
             <label for="allFilterMonth">📅 Chọn Tháng Tổng Kết:</label>
             <select id="allFilterMonth" onchange="renderAllRoomsSummary()">
+                <option value="1" selected>Tháng 1</option>
+                <option value="2">Tháng 2</option>
+                <option value="3">Tháng 3</option>
+                <option value="4">Tháng 4</option>
+                <option value="5">Tháng 5</option>
+                <option value="6">Tháng 6</option>
+                <option value="7">Tháng 7</option>
+                <option value="8">Tháng 8</option>
                 <option value="9">Tháng 9</option>
                 <option value="10">Tháng 10</option>
                 <option value="11">Tháng 11</option>
                 <option value="12">Tháng 12</option>
-                <option value="1" selected>Tháng 1</option>
-                <option value="2">Tháng 2</option>
             </select>
             <select id="allFilterYear" onchange="renderAllRoomsSummary()">
                 <option value="2026">2026</option>
                 <option value="2027" selected>2027</option>
+                <option value="2028">2028</option>
             </select>
         </div>
         <h3 style="color: var(--primary); margin-bottom: 12px; font-size: 16px;">📈 Tổng Thu - Chi Nana Homestay</h3>
@@ -487,6 +570,7 @@
         if (dateInput) dateInput.value = todayIso;
         const freeInput = document.getElementById('freeSlotsDate');
         if (freeInput) freeInput.value = todayIso;
+        onFreeModeChange();
     };
 
     async function checkAndMigrateOldData() {
@@ -635,8 +719,14 @@
             const outDM = parseDayMonth(cust.checkout || '', inDM.month);
             if (!inDM.day || !inDM.month) return;
 
-            const startAbs = toAbsoluteMinutes(cYear, inDM.month, inDM.day, inMins);
-            let endAbs = toAbsoluteMinutes(cYear, outDM.month || inDM.month, outDM.day || inDM.day, outMins);
+            // Xử lý chuyển năm khi tháng check-out nhỏ hơn tháng check-in
+            let startYear = cYear;
+            let endYear = cYear;
+            if (outDM.month < inDM.month) endYear = cYear + 1;
+            if (inDM.month === 12 && month === 1 && cYear === year) startYear = year - 1;
+
+            const startAbs = toAbsoluteMinutes(startYear, inDM.month, inDM.day, inMins);
+            let endAbs = toAbsoluteMinutes(endYear, outDM.month || inDM.month, outDM.day || inDM.day, outMins);
             if (endAbs <= startAbs) endAbs += 24 * 60;
 
             bookings.push({
@@ -655,7 +745,6 @@
             }
         });
 
-        // Gộp các khoảng bận (đã gồm 30p dọn sau check-out) trên khung 10h30 - 21h30
         const dayBusyMerged = [];
         bookings
             .filter(b => b.busyEnd > windowStartAbs && b.busyStart < windowEndAbs)
@@ -676,7 +765,6 @@
 
         dayBusyMerged.forEach(b => {
             if (b.start > cursor) {
-                // Trừ 30p dọn trước ca vào ngay sau khoảng trống
                 const freeEnd = b.start - cleanBufferMins;
                 if (freeEnd - cursor >= 60) {
                     segments.push({
@@ -695,7 +783,6 @@
             });
         }
 
-        // Kiểm tra trống qua đêm (22h hôm nay - 10h hôm sau)
         const overnightBusy = bookings.some(b => b.start < nextMorning10Abs && b.end > night22Abs);
         if (!overnightBusy) {
             segments.push({ text: "Trống qua đêm", type: "overnight" });
@@ -708,55 +795,136 @@
         return { segments, dayBookingsSummary };
     }
 
+    function onFreeModeChange() {
+        const mode = document.getElementById('freeSlotsMode').value;
+        document.getElementById('freeDayControls').style.display = mode === 'day' ? 'inline-flex' : 'none';
+        document.getElementById('freeMonthControls').style.display = mode === 'month' ? 'inline-flex' : 'none';
+        document.getElementById('freeUpcomingControls').style.display = mode === 'upcoming' ? 'inline-flex' : 'none';
+        renderAutoFreeSlots();
+    }
+
+    function setActiveQuickBtn(btn) {
+        document.querySelectorAll('.btn-quick').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+    }
+
+    function jumpFreeMonth(year, month, btn) {
+        document.getElementById('freeSlotsMode').value = 'month';
+        document.getElementById('freeSlotsYear').value = String(year);
+        document.getElementById('freeSlotsMonth').value = String(month);
+        setActiveQuickBtn(btn);
+        onFreeModeChange();
+    }
+
+    function jumpFreeUpcoming(days, btn) {
+        document.getElementById('freeSlotsMode').value = 'upcoming';
+        document.getElementById('freeUpcomingDays').value = String(days);
+        setActiveQuickBtn(btn);
+        onFreeModeChange();
+    }
+
+    function buildDateListForFreeSlots() {
+        const mode = document.getElementById('freeSlotsMode').value;
+        const dates = [];
+        if (mode === 'day') {
+            const val = document.getElementById('freeSlotsDate').value;
+            if (!val) return dates;
+            const [y, m, d] = val.split('-').map(Number);
+            dates.push(new Date(y, m - 1, d));
+        } else if (mode === 'month') {
+            const year = parseInt(document.getElementById('freeSlotsYear').value, 10);
+            const month = parseInt(document.getElementById('freeSlotsMonth').value, 10);
+            const daysInMonth = new Date(year, month, 0).getDate();
+            for (let d = 1; d <= daysInMonth; d++) {
+                dates.push(new Date(year, month - 1, d));
+            }
+        } else {
+            const count = parseInt(document.getElementById('freeUpcomingDays').value, 10) || 14;
+            const now = new Date();
+            for (let i = 0; i < count; i++) {
+                dates.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i));
+            }
+        }
+        return dates;
+    }
+
     function renderAutoFreeSlots() {
-        const grid = document.getElementById('freeSlotsGrid');
+        const body = document.getElementById('freeSlotsBody');
         const exportBox = document.getElementById('freeSlotsExportText');
-        const dateInput = document.getElementById('freeSlotsDate');
-        const scopeSelect = document.getElementById('freeSlotsScope');
-        if (!grid || !exportBox || !dateInput || !dateInput.value) return;
+        const mode = document.getElementById('freeSlotsMode').value;
+        const scope = document.getElementById('freeSlotsScope').value;
+        if (!body || !exportBox) return;
 
-        const [yStr, mStr, dStr] = dateInput.value.split('-');
-        const year = parseInt(yStr, 10);
-        const month = parseInt(mStr, 10);
-        const day = parseInt(dStr, 10);
-        const dayLabel = `${dStr}/${mStr}`;
+        const dates = buildDateListForFreeSlots();
+        if (!dates.length) return;
 
-        const roomsToRender = scopeSelect && scopeSelect.value === 'current'
-            ? ALL_ROOMS.filter(r => r.id === currentRoomId)
-            : ALL_ROOMS;
+        const roomsToRender = scope === 'all'
+            ? ALL_ROOMS
+            : ALL_ROOMS.filter(r => r.id === currentRoomId);
 
-        grid.innerHTML = "";
         latestRoomFreeTextMap = {};
-        const exportLines = [`📌 LỊCH TRỐNG NGÀY ${dayLabel}/${year}:`];
+        const exportLines = [];
 
-        roomsToRender.forEach(room => {
-            const info = computeRoomFreeSlotsForDate(room.id, year, month, day, 30);
-            const linesHtml = info.segments.map(seg => {
-                const cls = seg.type === 'overnight' ? 'overnight' : (seg.type === 'none' ? 'none' : '');
-                const icon = seg.type === 'none' ? '⚪' : '🟢';
-                return `<div class="free-slot-line ${cls}">${icon} ${seg.text}</div>`;
-            }).join("");
+        if (mode === 'day') {
+            const dt = dates[0];
+            const year = dt.getFullYear(), month = dt.getMonth() + 1, day = dt.getDate();
+            const dayLabel = `${String(day).padStart(2,'0')}/${String(month).padStart(2,'0')}`;
+            exportLines.push(`📌 LỊCH TRỐNG NGÀY ${dayLabel}/${year}:`);
 
-            const metaText = info.dayBookingsSummary.length
-                ? `Đã book: ${info.dayBookingsSummary.join(" | ")}`
-                : "Chưa có đơn book trong ngày.";
+            let html = '<div class="free-slots-grid">';
+            roomsToRender.forEach(room => {
+                const info = computeRoomFreeSlotsForDate(room.id, year, month, day, 30);
+                const linesHtml = info.segments.map(seg => {
+                    const cls = seg.type === 'overnight' ? 'overnight' : (seg.type === 'none' ? 'none' : '');
+                    const icon = seg.type === 'none' ? '⚪' : '🟢';
+                    return `<div class="free-slot-line ${cls}">${icon} ${seg.text}</div>`;
+                }).join("");
+                const metaText = info.dayBookingsSummary.length
+                    ? `Đã book: ${info.dayBookingsSummary.join(" | ")}`
+                    : "Chưa có đơn book trong ngày.";
+                const copyText = `🏠 ${room.name} (${dayLabel}): ${info.segments.map(s => s.text).join(", ")}`;
+                latestRoomFreeTextMap[room.id] = copyText;
+                exportLines.push(`- ${room.name}: ${info.segments.map(s => s.text).join(" | ")}`);
 
-            const copyText = `🏠 ${room.name} (${dayLabel}): ${info.segments.map(s => s.text).join(", ")}`;
-            latestRoomFreeTextMap[room.id] = copyText;
-            exportLines.push(`- ${room.name}: ${info.segments.map(s => s.text).join(" | ")}`);
+                html += `
+                    <div class="free-room-card">
+                        <div class="free-room-head">
+                            <span class="free-room-name">🏠 ${room.name}</span>
+                            <button class="btn-copy-room" onclick="copySingleRoomFreeSlots('${room.id}', this)">Copy</button>
+                        </div>
+                        ${linesHtml}
+                        <div class="free-booking-meta">${metaText}</div>
+                    </div>`;
+            });
+            html += '</div>';
+            body.innerHTML = html;
+        } else {
+            const titleLabel = mode === 'month'
+                ? `THÁNG ${dates[0].getMonth() + 1}/${dates[0].getFullYear()}`
+                : `${dates.length} NGÀY TỚI`;
+            exportLines.push(`📌 LỊCH TRỐNG ${titleLabel}:`);
 
-            const card = document.createElement('div');
-            card.className = 'free-room-card';
-            card.innerHTML = `
-                <div class="free-room-head">
-                    <span class="free-room-name">🏠 ${room.name}</span>
-                    <button class="btn-copy-room" onclick="copySingleRoomFreeSlots('${room.id}', this)">Copy</button>
-                </div>
-                ${linesHtml}
-                <div class="free-booking-meta">${metaText}</div>
-            `;
-            grid.appendChild(card);
-        });
+            let html = '<div class="table-container"><table class="free-month-table"><thead><tr><th>Ngày</th>';
+            roomsToRender.forEach(r => { html += `<th>${r.name}</th>`; });
+            html += '</tr></thead><tbody>';
+
+            dates.forEach(dt => {
+                const year = dt.getFullYear(), month = dt.getMonth() + 1, day = dt.getDate();
+                const label = `${dayNames[dt.getDay()]} ${String(day).padStart(2,'0')}/${String(month).padStart(2,'0')}`;
+                html += `<tr><td><b>${label}</b></td>`;
+                const rowExport = [];
+                roomsToRender.forEach(room => {
+                    const info = computeRoomFreeSlotsForDate(room.id, year, month, day, 30);
+                    const cellText = info.segments.map(s => s.text).join(" | ");
+                    html += `<td>${cellText}</td>`;
+                    rowExport.push(`${room.name}: ${cellText}`);
+                });
+                html += '</tr>';
+                exportLines.push(`- ${label}: ${rowExport.join(" ; ")}`);
+            });
+            html += '</tbody></table></div>';
+            body.innerHTML = html;
+        }
 
         exportBox.value = exportLines.join("\n");
     }
@@ -776,7 +944,7 @@
         const box = document.getElementById('freeSlotsExportText');
         if (!box || !box.value) return;
         navigator.clipboard?.writeText(box.value);
-        alert("✅ Đã copy toàn bộ lịch trống!");
+        alert("✅ Đã copy lịch trống!");
     }
 
     const pricing = {
@@ -819,7 +987,8 @@
 
         let endDay = outDay || inDay;
         let endMonth = outMonth || inMonth;
-        let endDate = new Date(year, endMonth - 1, endDay, 0, 0, 0, 0);
+        let endYear = endMonth < inMonth ? year + 1 : year;
+        let endDate = new Date(endYear, endMonth - 1, endDay, 0, 0, 0, 0);
         let endTotalMins = (endDate - startDate) / 60000 + outMins;
         if (endTotalMins <= startTotalMins) {
             endTotalMins += 24 * 60;
@@ -914,68 +1083,6 @@
             outMins, outDM.day, outDM.month,
             filterYear
         );
-
-        if (inMins !== null && outMins !== null && inDM.day && inDM.month) {
-            const outDayActual = outDM.day || inDM.day;
-            const outMonthActual = outDM.month || inDM.month;
-            let newStartAbs = toAbsoluteMinutes(filterYear, inDM.month, inDM.day, inMins);
-            let newEndAbs = toAbsoluteMinutes(filterYear, outMonthActual, outDayActual, outMins);
-            if (newEndAbs <= newStartAbs) newEndAbs += 24 * 60;
-
-            const busyConflicts = [];
-            const cleanGapConflicts = [];
-
-            Object.values(currentCustomers || {}).forEach(existingCust => {
-                const eInMins = parseTimeToMinutes(existingCust.checkin || '');
-                const eOutMins = parseTimeToMinutes(existingCust.checkout || '');
-                if (eInMins === null || eOutMins === null) return;
-
-                const eMonthKey = existingCust.monthKey || `${filterYear}_${filterMonth}`;
-                const [eYearStr, eMonthStr] = eMonthKey.split('_');
-                const eYear = parseInt(eYearStr, 10) || filterYear;
-                const eFallbackMonth = parseInt(eMonthStr, 10) || filterMonth;
-                const eInDM = parseDayMonth(existingCust.checkin || '', eFallbackMonth);
-                const eOutDM = parseDayMonth(existingCust.checkout || '', eInDM.month);
-                if (!eInDM.day || !eInDM.month) return;
-
-                const oldStartAbs = toAbsoluteMinutes(eYear, eInDM.month, eInDM.day, eInMins);
-                let oldEndAbs = toAbsoluteMinutes(eYear, eOutDM.month || eInDM.month, eOutDM.day || eInDM.day, eOutMins);
-                if (oldEndAbs <= oldStartAbs) oldEndAbs += 24 * 60;
-
-                if (newStartAbs < oldEndAbs && newEndAbs > oldStartAbs) {
-                    busyConflicts.push(`${existingCust.name || 'Khách'} (${formatAbsMinutes(oldStartAbs)} - ${formatAbsMinutes(oldEndAbs)})`);
-                    return;
-                }
-
-                if (newStartAbs >= oldEndAbs && (newStartAbs - oldEndAbs) < 30) {
-                    cleanGapConflicts.push(
-                        `Đơn mới vào ${formatAbsMinutes(newStartAbs)}, chỉ cách giờ ${existingCust.name || 'khách trước'} ra ${formatAbsMinutes(oldEndAbs)} (${newStartAbs - oldEndAbs}p < 30p dọn)`
-                    );
-                }
-
-                if (oldStartAbs >= newEndAbs && (oldStartAbs - newEndAbs) < 30) {
-                    cleanGapConflicts.push(
-                        `Đơn mới ra ${formatAbsMinutes(newEndAbs)}, chỉ cách giờ ${existingCust.name || 'khách sau'} vào ${formatAbsMinutes(oldStartAbs)} (${oldStartAbs - newEndAbs}p < 30p dọn)`
-                    );
-                }
-            });
-
-            if (busyConflicts.length > 0 || cleanGapConflicts.length > 0) {
-                const roomSelect = document.getElementById('globalRoomSelect');
-                const roomNameText = roomSelect.options[roomSelect.selectedIndex].text;
-                let warnMsg = `⚠️ CẢNH BÁO LỊCH TẠI ${roomNameText}!\n\n`;
-                if (busyConflicts.length > 0) {
-                    warnMsg += `🔴 Trùng giờ đã có khách:\n- ${[...new Set(busyConflicts)].join('\n- ')}\n\n`;
-                }
-                if (cleanGapConflicts.length > 0) {
-                    warnMsg += `🟡 Không đủ 30 phút dọn giữa 2 ca:\n- ${[...new Set(cleanGapConflicts)].join('\n- ')}\n\n`;
-                }
-                warnMsg += `Bấm OK nếu bạn vẫn muốn lưu đơn này, hoặc bấm Hủy để chỉnh lại giờ.`;
-
-                const shouldForceSave = confirm(warnMsg);
-                if (!shouldForceSave) return;
-            }
-        }
 
         let scheduleUpdates = {};
         allSlots.forEach(slot => {
@@ -1182,6 +1289,7 @@
         const month = parseInt(document.getElementById('statFilterMonth').value);
         const year = parseInt(document.getElementById('statFilterYear').value);
         const targetMonthKey = `${year}_${month}`;
+        document.getElementById('expenseTitleText').innerText = `Chi phí phát sinh T${month}`;
         let totalIncome = 0;
         let roomObj = allRoomsDataCache[currentRoomId] || {};
         let customers = roomObj.customers || {};
