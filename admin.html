@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nana Homestay - Hệ Thống Chủ & Khách</title>
+    <title>Nana Homestay - Quản Lý (Chủ)</title>
     <link rel="icon" href="logo.png" type="image/png">
     <link rel="apple-touch-icon" href="logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
@@ -42,7 +41,7 @@
         .pw-error { color: #d32f2f; font-size: 12px; font-weight: 700; margin-bottom: 8px; display: none; }
 
         /* TOP BAR */
-        .app-shell { display: none; max-width: 1400px; margin: 0 auto; }
+        .app-shell { display: block; max-width: 1400px; margin: 0 auto; }
         .header {
             display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
             background: white; padding: 12px 18px; border-radius: 15px; margin-bottom: 15px;
@@ -242,14 +241,14 @@
 <body>
 
 <!-- MÀN HÌNH CHỌN VAI TRÒ -->
-<div class="role-gate" id="roleGate">
+<div class="role-gate" id="roleGate" style="display:none;">
     <div class="role-card">
         <div class="role-logo">🏠</div>
         <h1>Nana Homestay</h1>
         <p>Vui lòng chọn vai trò để tiếp tục</p>
         <div class="role-btn-group">
             <button class="btn-role btn-role-guest" onclick="enterGuestMode()">🌸 Tôi là Khách hàng</button>
-            <button class="btn-role btn-role-admin" onclick="showAdminPasswordBox()">🐾 Nana cutephomaique</button>
+            <button class="btn-role btn-role-admin" onclick="showAdminPasswordBox()">🔐 Tôi là Chủ Homestay</button>
         </div>
         <div class="admin-pw-box" id="adminPwBox">
             <input type="password" id="adminPwInput" placeholder="Nhập mật khẩu Chủ..." onkeydown="if(event.key==='Enter') verifyAdminLogin()">
@@ -260,7 +259,7 @@
 </div>
 
 <!-- GIAO DIỆN KHÁCH (CHỈ XEM ĐƯỢC ĐÚNG PHÒNG MÌNH ĐÃ BOOK QUA SĐT) -->
-<div class="app-shell guest-shell" id="guestView">
+<div class="app-shell guest-shell" id="guestView" style="display:none;">
     <div class="header">
         <h1>🌸 Nana Homestay - Check-in Khách</h1>
         <button class="btn-switch-role" onclick="backToRoleGate()">↩ Đổi vai trò</button>
@@ -318,7 +317,7 @@
 <div class="app-shell" id="adminDashboard">
     <div class="header">
         <h1>🏠 Nana Homestay - Quản Lý Đa Phòng</h1>
-        <button class="btn-switch-role" onclick="backToRoleGate()">↩ Thoát / Đổi vai trò</button>
+        <a class="btn-switch-role" href="khach.html" target="_blank" style="text-decoration:none;">🌸 Mở trang Khách</a>
     </div>
 
     <div class="room-selector-bar">
