@@ -3,23 +3,120 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nana Homestay - Trang Quản Lý</title>
+    <title>Nana Homestay - Hệ Thống Chủ & Khách</title>
     <link rel="icon" href="logo.png" type="image/png">
     <link rel="apple-touch-icon" href="logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --primary: #d17a85; --bg: #f8f9fa; --card: #ffffff; --text: #333; }
+        :root { --primary: #d17a85; --bg: #fff5f7; --card: #ffffff; --text: #333; }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Quicksand', sans-serif; }
         body { background: var(--bg); color: var(--text); padding: 10px; }
 
-        .admin-dashboard { max-width: 1400px; margin: 0 auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px 18px; border-radius: 15px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-        .header h1 { color: var(--primary); font-size: 18px; }
+        /* ROLE GATE (MÀN HÌNH CHỌN VAI TRÒ) */
+        .role-gate {
+            position: fixed; inset: 0; background: linear-gradient(135deg, #ffe3e8 0%, #fff5f7 100%);
+            display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 16px;
+        }
+        .role-card {
+            background: white; width: 100%; max-width: 420px; border-radius: 24px; padding: 28px 22px;
+            text-align: center; box-shadow: 0 12px 35px rgba(209,122,133,0.18); border: 2px solid #ffd0d7;
+        }
+        .role-logo { font-size: 44px; margin-bottom: 8px; }
+        .role-card h1 { color: var(--primary); font-size: 22px; margin-bottom: 6px; }
+        .role-card p { color: #7a5c61; font-size: 13px; margin-bottom: 20px; }
+        .role-btn-group { display: flex; flex-direction: column; gap: 12px; }
+        .btn-role {
+            padding: 14px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer;
+            border: 2px solid var(--primary); transition: 0.2s;
+        }
+        .btn-role-guest { background: var(--primary); color: white; }
+        .btn-role-guest:hover { background: #b8626d; }
+        .btn-role-admin { background: #fff0f3; color: var(--primary); }
+        .btn-role-admin:hover { background: #ffe3e8; }
+        .admin-pw-box { display: none; margin-top: 16px; padding-top: 14px; border-top: 1px dashed #ffd0d7; }
+        .admin-pw-box input {
+            width: 100%; padding: 11px 12px; border: 1.5px solid #ffd0d7; border-radius: 10px;
+            font-size: 14px; text-align: center; outline: none; margin-bottom: 10px;
+        }
+        .pw-error { color: #d32f2f; font-size: 12px; font-weight: 700; margin-bottom: 8px; display: none; }
 
+        /* TOP BAR */
+        .app-shell { display: none; max-width: 1400px; margin: 0 auto; }
+        .header {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+            background: white; padding: 12px 18px; border-radius: 15px; margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .header h1 { color: var(--primary); font-size: 18px; }
+        .btn-switch-role {
+            background: #fff0f3; color: var(--primary); border: 1px solid var(--primary);
+            padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+
+        /* GUEST HOME */
+        .guest-hero {
+            background: linear-gradient(135deg, #d17a85 0%, #e89ca5 100%); color: white;
+            padding: 20px; border-radius: 16px; margin-bottom: 16px; text-align: center;
+        }
+        .guest-hero h2 { font-size: 20px; margin-bottom: 6px; }
+        .guest-hero p { font-size: 13px; opacity: 0.95; }
+
+        .room-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .guest-room-card {
+            background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #ffd0d7;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.05); cursor: pointer; transition: transform 0.15s;
+        }
+        .guest-room-card:hover { transform: translateY(-2px); }
+        .guest-room-thumb {
+            width: 100%; height: 170px; background: #ffe3e8; display: flex; align-items: center;
+            justify-content: center; color: var(--primary); font-size: 40px; object-fit: cover;
+        }
+        .guest-room-body { padding: 14px; }
+        .guest-room-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .guest-room-title { font-size: 15px; font-weight: 700; color: var(--primary); }
+        .room-state-pill {
+            padding: 4px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; white-space: nowrap;
+        }
+        .state-free { background: #e8f5e9; color: #2e7d32; }
+        .state-wait-in { background: #fff8e1; color: #b26a00; }
+        .state-checked-in { background: #e3f2fd; color: #1565c0; }
+        .state-wait-out { background: #fce4ec; color: #c2185b; }
+        .state-checked-out { background: #f3e5f5; color: #6a1b9a; }
+
+        /* GUEST ROOM DETAIL MODAL */
+        .detail-modal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+            z-index: 1500; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 16px;
+        }
+        .detail-card {
+            background: white; width: 100%; max-width: 680px; border-radius: 18px;
+            padding: 18px; margin: 20px auto; box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+        }
+        .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .detail-header h3 { color: var(--primary); font-size: 18px; }
+        .btn-close-x { background: #f5f5f5; border: none; width: 32px; height: 32px; border-radius: 50%; font-weight: 700; cursor: pointer; }
+        .media-box { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+        .media-box img, .media-box video { width: 100%; max-height: 300px; border-radius: 12px; object-fit: cover; background: #000; }
+        .checkin-guide-box {
+            background: #fff9fa; border: 1.5px solid #ffd0d7; border-radius: 12px; padding: 12px; margin-bottom: 14px;
+        }
+        .checkin-guide-box h4 { color: var(--primary); font-size: 14px; margin-bottom: 8px; }
+        .checkin-steps { font-size: 13px; line-height: 1.6; white-space: pre-line; color: #444; margin-bottom: 8px; }
+        .code-lookup-box {
+            background: #e8f5e9; border: 1.5px solid #a5d6a7; border-radius: 12px; padding: 12px; margin-bottom: 14px;
+        }
+        .code-lookup-box h4 { color: #2e7d32; font-size: 14px; margin-bottom: 8px; }
+        .lookup-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+        .lookup-row input { flex: 1; min-width: 180px; padding: 8px 10px; border: 1px solid #a5d6a7; border-radius: 8px; outline: none; font-size: 13px; }
+        .code-result { background: white; border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.6; display: none; }
+        .secret-code { font-size: 16px; font-weight: 700; color: #d32f2f; letter-spacing: 1px; }
+        .checkin-action-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+        /* ADMIN DASHBOARD STYLES */
         .room-selector-bar { display: flex; align-items: center; gap: 10px; background: #ffe3e8; padding: 10px 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid var(--primary); flex-wrap: wrap; }
         .room-selector-bar label { font-weight: 700; color: var(--primary); font-size: 14px; }
         .room-selector-bar select { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--primary); font-weight: 700; color: #5a3d42; outline: none; font-size: 13px; background: white; }
-        
+
         .tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
         .tab-btn { padding: 8px 16px; background: white; border: 1px solid #e0e0e0; border-radius: 10px; font-weight: 700; cursor: pointer; color: #666; font-size: 13px; }
         .tab-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
@@ -55,13 +152,10 @@
         table.cust-table { width: 100%; border-collapse: collapse; font-size: 12px; }
         table.cust-table th, table.cust-table td { border: 1px solid #ccc; padding: 6px 4px; text-align: center; white-space: nowrap; }
         table.cust-table th { background: #ffe3e8; color: var(--primary); font-weight: 700; font-size: 11px; }
-        
         .cust-name-cell { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; text-align: left !important; }
-        
         .admin-input-mini { width: 50px; padding: 3px; border: 1px solid #ffd0d7; border-radius: 4px; font-size: 11px; text-align: center; outline: none; }
         .admin-input-note-mini { width: 85px; padding: 3px; border: 1px solid #ffd0d7; border-radius: 4px; font-size: 11px; outline: none; }
         .admin-select-cleaner { padding: 3px; border: 1px solid #ffd0d7; border-radius: 4px; font-size: 11px; font-weight: 700; color: #5a3d42; outline: none; }
-        
         .btn-action-group { display: flex; gap: 3px; justify-content: center; }
         .btn-edit-cust { background: #4a90e2; color: white; border: none; padding: 3px 6px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: 700; }
         .btn-del-cust { background: #ff4d4f; color: white; border: none; padding: 3px 6px; border-radius: 4px; cursor: pointer; font-size: 10px; font-weight: 700; }
@@ -76,21 +170,16 @@
         .stat-card h3 { font-size: 13px; color: #8a626a; margin-bottom: 6px; }
         .stat-card .val { font-size: 22px; font-weight: 700; }
 
-        .expense-section { background: white; border-radius: 12px; }
         .expense-header-title { color: #d32f2f; font-weight: 700; font-size: 18px; text-align: center; margin-bottom: 12px; }
-        
         table.expense-table { width: 100%; border-collapse: collapse; font-size: 13px; }
         table.expense-table th, table.expense-table td { border: 1px solid #000; padding: 4px; text-align: center; }
         table.expense-table th { background: #ffffff; color: #000; font-weight: 700; }
         table.expense-table tr.total-expense-row td { background: #fce4d6; font-weight: 700; font-size: 18px; color: #d32f2f; }
-
         .exp-tbl-input { width: 100%; padding: 5px; border: 1px solid transparent; border-radius: 4px; font-size: 12px; text-align: center; outline: none; }
         .exp-tbl-input:hover, .exp-tbl-input:focus { border-color: #ffd0d7; background: #fff0f3; }
         .exp-tbl-input.left-align { text-align: left; }
-
         .btn-add-row { background: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12px; margin-top: 10px; display: inline-block; }
 
-        /* LỊCH TRỐNG TỰ ĐỘNG */
         .free-slots-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
         .quick-range-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
         .btn-quick { background: #fff0f3; color: var(--primary); border: 1px solid var(--primary); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -111,13 +200,20 @@
         .free-month-table th { background: #ffe3e8; color: var(--primary); white-space: nowrap; }
         .free-export-box { width: 100%; min-height: 140px; padding: 10px; border-radius: 10px; border: 1px solid #ffd0d7; font-size: 12px; background: #fafafa; outline: none; resize: vertical; }
 
+        /* CONFIG FORM FOR ADMIN TAB 6 */
+        .config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        @media (max-width: 640px) { .config-grid { grid-template-columns: 1fr; } }
+        .config-item label { display: block; font-size: 12px; font-weight: 700; color: #8a626a; margin-bottom: 4px; }
+        .config-item input, .config-item textarea { width: 100%; padding: 8px 10px; border: 1px solid #ffd0d7; border-radius: 8px; font-size: 13px; outline: none; }
+        .config-item textarea { min-height: 90px; resize: vertical; }
+
         .edit-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
         .edit-card { background: white; width: 90%; max-width: 420px; border-radius: 15px; padding: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
         .edit-card h3 { color: var(--primary); margin-bottom: 12px; font-size: 15px; text-align: center; }
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .form-item label { display: block; font-size: 11px; font-weight: 700; color: #8a626a; margin-bottom: 3px; }
         .form-item input, .form-item select { width: 100%; padding: 6px 8px; border: 1px solid #ffd0d7; border-radius: 6px; font-size: 12px; outline: none; }
-        
+
         .confirm-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1100; }
         .confirm-card { background: white; width: 90%; max-width: 380px; border-radius: 15px; padding: 20px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border: 2px solid #d93025; }
         .confirm-card h3 { color: #d93025; margin-bottom: 10px; font-size: 16px; }
@@ -130,9 +226,74 @@
 </head>
 <body>
 
-<div class="admin-dashboard" id="adminDashboard">
+<!-- MÀN HÌNH CHỌN VAI TRÒ -->
+<div class="role-gate" id="roleGate">
+    <div class="role-card">
+        <div class="role-logo">🏠</div>
+        <h1>Nana Homestay</h1>
+        <p>Vui lòng chọn vai trò để tiếp tục</p>
+        <div class="role-btn-group">
+            <button class="btn-role btn-role-guest" onclick="enterGuestMode()">🌸 Tôi là Khách hàng</button>
+            <button class="btn-role btn-role-admin" onclick="showAdminPasswordBox()">🔐 Tôi là Chủ Homestay</button>
+        </div>
+        <div class="admin-pw-box" id="adminPwBox">
+            <input type="password" id="adminPwInput" placeholder="Nhập mật khẩu Chủ..." onkeydown="if(event.key==='Enter') verifyAdminLogin()">
+            <div class="pw-error" id="pwError">Sai mật khẩu, vui lòng thử lại!</div>
+            <button class="btn-add-booking" style="width:100%; padding:10px;" onclick="verifyAdminLogin()">Đăng nhập Chủ</button>
+        </div>
+    </div>
+</div>
+
+<!-- GIAO DIỆN KHÁCH -->
+<div class="app-shell" id="guestView">
+    <div class="header">
+        <h1>🌸 Nana Homestay - Trang Khách</h1>
+        <button class="btn-switch-role" onclick="backToRoleGate()">↩ Đổi vai trò</button>
+    </div>
+    <div class="guest-hero">
+        <h2>Chào mừng bạn đến với Nana Homestay!</h2>
+        <p>Chọn phòng của bạn bên dưới để xem hình ảnh, video, hướng dẫn check-in & nhận mã phòng tự động trước 10 phút.</p>
+    </div>
+    <div class="room-grid" id="guestRoomGrid"></div>
+</div>
+
+<!-- MODAL CHI TIẾT PHÒNG CHO KHÁCH -->
+<div class="detail-modal" id="guestDetailModal">
+    <div class="detail-card">
+        <div class="detail-header">
+            <h3 id="detailRoomTitle">🏠 Tên phòng</h3>
+            <button class="btn-close-x" onclick="closeGuestDetail()">✕</button>
+        </div>
+        <div style="margin-bottom:10px;" id="detailRoomStateWrap"></div>
+
+        <!-- ẢNH & VIDEO PHÒNG -->
+        <div class="media-box" id="detailMediaBox"></div>
+
+        <!-- HƯỚNG DẪN CHECK-IN RIÊNG (HIỂN THỊ LUÔN KHI KHÁCH ẤN VÀO) -->
+        <div class="checkin-guide-box">
+            <h4>📖 Hướng dẫn Check-in riêng của phòng</h4>
+            <div class="checkin-steps" id="detailCheckinText">Chưa có hướng dẫn.</div>
+            <div class="media-box" id="detailCheckinMedia"></div>
+        </div>
+
+        <!-- TỰ ĐỘNG GỬI MÃ CỔNG / MÃ PHÒNG TRƯỚC 5-10 PHÚT -->
+        <div class="code-lookup-box">
+            <h4>🔑 Nhận Mã cổng & Mã phòng tự động</h4>
+            <p style="font-size:12px; color:#555; margin-bottom:8px;">Nhập số điện thoại bạn đã dùng để đặt phòng. Hệ thống tự mở mã <b>trước giờ check-in 10 phút</b>.</p>
+            <div class="lookup-row">
+                <input type="text" id="guestPhoneLookup" placeholder="Nhập SĐT đặt phòng (VD: 0987...)">
+                <button class="btn-add-booking" style="background:#2e7d32;" onclick="lookupGuestAccessCode()">Lấy mã & Check-in</button>
+            </div>
+            <div class="code-result" id="guestCodeResult"></div>
+        </div>
+    </div>
+</div>
+
+<!-- GIAO DIỆN CHỦ (ADMIN) -->
+<div class="app-shell" id="adminDashboard">
     <div class="header">
         <h1>🏠 Nana Homestay - Quản Lý Đa Phòng</h1>
+        <button class="btn-switch-role" onclick="backToRoleGate()">↩ Thoát / Đổi vai trò</button>
     </div>
 
     <div class="room-selector-bar">
@@ -159,6 +320,7 @@
         <button class="tab-btn" onclick="switchTab(event, 'tabFreeSlots')">✨ 3. Lịch Trống Tự Động</button>
         <button class="tab-btn" onclick="switchTab(event, 'tabStats')">💰 4. Thống Kê Thu Chi (Phòng)</button>
         <button class="tab-btn" onclick="switchTab(event, 'tabAllRoomsSummary')">📊 5. Tổng Doanh Thu & Chi Tổng</button>
+        <button class="tab-btn" onclick="switchTab(event, 'tabGuestConfig')">🏠 6. Trang Khách & Mã Check-in</button>
     </div>
 
     <!-- TAB 1 -->
@@ -166,31 +328,19 @@
         <div class="month-picker-box">
             <label for="selectMonth">📅 Chọn Tháng:</label>
             <select id="selectMonth" onchange="renderMonthlySchedule()">
-                <option value="1" selected>Tháng 1</option>
-                <option value="2">Tháng 2</option>
-                <option value="3">Tháng 3</option>
-                <option value="4">Tháng 4</option>
-                <option value="5">Tháng 5</option>
-                <option value="6">Tháng 6</option>
-                <option value="7">Tháng 7</option>
-                <option value="8">Tháng 8</option>
-                <option value="9">Tháng 9</option>
-                <option value="10">Tháng 10</option>
-                <option value="11">Tháng 11</option>
-                <option value="12">Tháng 12</option>
+                <option value="1" selected>Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option>
+                <option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+                <option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option>
+                <option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
             </select>
             <select id="selectYear" onchange="renderMonthlySchedule()">
-                <option value="2026">2026</option>
-                <option value="2027" selected>2027</option>
-                <option value="2028">2028</option>
+                <option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option>
             </select>
         </div>
-        <p style="font-size:11px; color:#8a626a; margin-bottom:8px;"> 🟢 <b>Trống</b> & 🔴 <b>Đã có khách</b></p>
+        <p style="font-size:11px; color:#8a626a; margin-bottom:8px;">🟢 <b>Trống</b> & 🔴 <b>Đã có khách</b></p>
         <div class="table-container">
             <table class="sched-table" id="scheduleTable">
-                <thead>
-                    <tr id="scheduleHeader"><th class="time-col">Khung giờ</th></tr>
-                </thead>
+                <thead><tr id="scheduleHeader"><th class="time-col">Khung giờ</th></tr></thead>
                 <tbody id="scheduleBody"></tbody>
             </table>
         </div>
@@ -199,31 +349,21 @@
     <!-- TAB 2 -->
     <div id="tabCustomers" class="tab-content">
         <div class="paste-booking-form">
-            <h4>📋 Dán nội dung tin nhắn chốt phòng </h4>
-            <textarea id="pasteText" placeholder="................................"></textarea>
+            <h4>📋 Dán nội dung tin nhắn chốt phòng</h4>
+            <textarea id="pasteText" placeholder="Dán tin nhắn chốt phòng..."></textarea>
             <button class="btn-add-booking" onclick="confirmAndProcessBooking()">✨ Phân Tích & Lưu Đơn</button>
         </div>
         <div class="filter-search-bar">
             <div class="filter-group">
                 <label for="custFilterMonth">📅 Lọc xem Tháng:</label>
                 <select id="custFilterMonth" onchange="renderCustomerTable()">
-                    <option value="1" selected>Tháng 1</option>
-                    <option value="2">Tháng 2</option>
-                    <option value="3">Tháng 3</option>
-                    <option value="4">Tháng 4</option>
-                    <option value="5">Tháng 5</option>
-                    <option value="6">Tháng 6</option>
-                    <option value="7">Tháng 7</option>
-                    <option value="8">Tháng 8</option>
-                    <option value="9">Tháng 9</option>
-                    <option value="10">Tháng 10</option>
-                    <option value="11">Tháng 11</option>
-                    <option value="12">Tháng 12</option>
+                    <option value="1" selected>Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option>
+                    <option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+                    <option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option>
+                    <option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
                 </select>
                 <select id="custFilterYear" onchange="renderCustomerTable()">
-                    <option value="2026">2026</option>
-                    <option value="2027" selected>2027</option>
-                    <option value="2028">2028</option>
+                    <option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option>
                 </select>
             </div>
             <div class="search-box">
@@ -234,41 +374,31 @@
             <table class="cust-table">
                 <thead>
                     <tr>
-                        <th style="width: 25px;">STT</th>
-                        <th style="width: 85px;">Tên khách</th>
-                        <th>Check-in</th>
-                        <th>Check-out</th>
-                        <th style="width: 60px;">Ngày book</th>
-                        <th style="width: 50px;">Mini bar</th>
-                        <th style="width: 50px;">Tổng bill</th>
-                        <th style="width: 50px;">Đã ck</th>
-                        <th style="width: 50px;">Còn lại</th>
-                        <th style="width: 85px;">Ghi chú</th>
-                        <th style="width: 90px;">Dọn</th>
-                        <th style="width: 70px;">Thao tác</th>
+                        <th>STT</th><th>Tên khách</th><th>Check-in</th><th>Check-out</th><th>Ngày book</th>
+                        <th>Mini bar</th><th>Tổng bill</th><th>Đã ck</th><th>Còn lại</th><th>Ghi chú</th><th>Dọn</th><th>Trạng thái</th><th>Thao tác</th>
                     </tr>
                 </thead>
                 <tbody id="customerBody"></tbody>
-                <tfoot id="customerFoot">
+                <tfoot>
                     <tr class="row-total-summary">
                         <td colspan="5" style="font-size: 16px;">Tổng</td>
                         <td class="txt-red-summary" id="sumMinibar">0</td>
                         <td class="txt-red-summary" id="sumTotalBill">0</td>
                         <td class="txt-red-summary" id="sumPaid">0</td>
                         <td class="txt-red-summary" id="sumRemaining">0</td>
-                        <td colspan="3"></td>
+                        <td colspan="4"></td>
                     </tr>
                     <tr class="row-nana-summary">
                         <td colspan="5" class="cell-nana-title" id="roomSummaryTitle">🏠 Cơ sở 1 - P101</td>
                         <td colspan="4" class="txt-red-summary" style="font-size: 18px;" id="sumNanaTotal">0</td>
-                        <td colspan="3"></td>
+                        <td colspan="4"></td>
                     </tr>
                 </tfoot>
             </table>
         </div>
     </div>
 
-    <!-- TAB 3: LỊCH TRỐNG TỰ ĐỘNG -->
+    <!-- TAB 3 -->
     <div id="tabFreeSlots" class="tab-content">
         <div class="free-slots-toolbar">
             <div class="month-picker-box" style="margin-bottom:0;">
@@ -278,44 +408,28 @@
                     <option value="month">Cả tháng</option>
                     <option value="upcoming">Các ngày tới</option>
                 </select>
-
                 <span id="freeDayControls">
                     <label for="freeSlotsDate">📅 Ngày:</label>
                     <input type="date" id="freeSlotsDate" onchange="renderAutoFreeSlots()">
                 </span>
-
                 <span id="freeMonthControls" style="display:none;">
                     <label for="freeSlotsMonth">📅 Tháng:</label>
                     <select id="freeSlotsMonth" onchange="renderAutoFreeSlots()">
-                        <option value="1" selected>Tháng 1</option>
-                        <option value="2">Tháng 2</option>
-                        <option value="3">Tháng 3</option>
-                        <option value="4">Tháng 4</option>
-                        <option value="5">Tháng 5</option>
-                        <option value="6">Tháng 6</option>
-                        <option value="7">Tháng 7</option>
-                        <option value="8">Tháng 8</option>
-                        <option value="9">Tháng 9</option>
-                        <option value="10">Tháng 10</option>
-                        <option value="11">Tháng 11</option>
-                        <option value="12">Tháng 12</option>
+                        <option value="1" selected>Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option>
+                        <option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+                        <option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option>
+                        <option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
                     </select>
                     <select id="freeSlotsYear" onchange="renderAutoFreeSlots()">
-                        <option value="2026">2026</option>
-                        <option value="2027" selected>2027</option>
-                        <option value="2028">2028</option>
+                        <option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option>
                     </select>
                 </span>
-
                 <span id="freeUpcomingControls" style="display:none;">
                     <label for="freeUpcomingDays">Khoảng:</label>
                     <select id="freeUpcomingDays" onchange="renderAutoFreeSlots()">
-                        <option value="7">7 ngày tới</option>
-                        <option value="14" selected>14 ngày tới</option>
-                        <option value="30">30 ngày tới</option>
+                        <option value="7">7 ngày tới</option><option value="14" selected>14 ngày tới</option><option value="30">30 ngày tới</option>
                     </select>
                 </span>
-
                 <label for="freeSlotsScope">Phạm vi:</label>
                 <select id="freeSlotsScope" onchange="renderAutoFreeSlots()">
                     <option value="all" selected>Tất cả phòng (CS1 - CS3)</option>
@@ -331,13 +445,7 @@
             <button class="btn-quick" onclick="jumpFreeUpcoming(14, this)">14 ngày tới</button>
             <button class="btn-quick" onclick="jumpFreeUpcoming(30, this)">30 ngày tới</button>
         </div>
-        <p style="font-size:12px; color:#666; margin-bottom:12px;">
-            Khung ban ngày: <b>10h30 - 21h30</b> (đã trừ <b>30 phút dọn</b>). Qua đêm: <b>Trống qua đêm</b> (22h - 10h hôm sau).
-        </p>
         <div id="freeSlotsBody"></div>
-        <label style="display:block; font-weight:700; color:var(--primary); font-size:13px; margin-bottom:6px;">
-            📝 Văn bản sẵn để gửi khách / đăng lịch:
-        </label>
         <textarea id="freeSlotsExportText" class="free-export-box" readonly></textarea>
     </div>
 
@@ -346,23 +454,13 @@
         <div class="month-picker-box">
             <label for="statFilterMonth">📅 Xem Thống Kê Tháng:</label>
             <select id="statFilterMonth" onchange="renderStatsAndExpenses()">
-                <option value="1" selected>Tháng 1</option>
-                <option value="2">Tháng 2</option>
-                <option value="3">Tháng 3</option>
-                <option value="4">Tháng 4</option>
-                <option value="5">Tháng 5</option>
-                <option value="6">Tháng 6</option>
-                <option value="7">Tháng 7</option>
-                <option value="8">Tháng 8</option>
-                <option value="9">Tháng 9</option>
-                <option value="10">Tháng 10</option>
-                <option value="11">Tháng 11</option>
-                <option value="12">Tháng 12</option>
+                <option value="1" selected>Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option>
+                <option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+                <option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option>
+                <option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
             </select>
             <select id="statFilterYear" onchange="renderStatsAndExpenses()">
-                <option value="2026">2026</option>
-                <option value="2027" selected>2027</option>
-                <option value="2028">2028</option>
+                <option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option>
             </select>
         </div>
         <div class="stats-grid">
@@ -370,28 +468,15 @@
             <div class="stat-card"><h3>TỔNG CHI PHÍ PHÁT SINH</h3><div class="val" style="color: #c62828;" id="statTotalExpense">0k</div></div>
             <div class="stat-card"><h3>DOANH THU THỰC TẾ</h3><div class="val" style="color: var(--primary);" id="statNetProfit">0k</div></div>
         </div>
-        <div class="expense-section">
-            <div class="expense-header-title" id="expenseTitleText">Chi phí phát sinh T1</div>
-            <div class="table-container">
-                <table class="expense-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 40px;">STT</th>
-                            <th>Sản phẩm</th>
-                            <th style="width: 60px;">SL</th>
-                            <th style="width: 100px;">Giá</th>
-                            <th>Note</th>
-                            <th style="width: 60px;">Thao tác</th>
-                        </tr>
-                    </thead>
-                    <tbody id="expenseBody"></tbody>
-                    <tfoot>
-                        <tr class="total-expense-row"><td colspan="3">Tổng</td><td colspan="3" id="sumExpenseTotal">0</td></tr>
-                    </tfoot>
-                </table>
-            </div>
-            <button class="btn-add-row" onclick="addNewExpenseRow()">➕ Thêm hàng mới</button>
+        <div class="expense-header-title" id="expenseTitleText">Chi phí phát sinh T1</div>
+        <div class="table-container">
+            <table class="expense-table">
+                <thead><tr><th>STT</th><th>Sản phẩm</th><th>SL</th><th>Giá</th><th>Note</th><th>Thao tác</th></tr></thead>
+                <tbody id="expenseBody"></tbody>
+                <tfoot><tr class="total-expense-row"><td colspan="3">Tổng</td><td colspan="3" id="sumExpenseTotal">0</td></tr></tfoot>
+            </table>
         </div>
+        <button class="btn-add-row" onclick="addNewExpenseRow()">➕ Thêm hàng mới</button>
     </div>
 
     <!-- TAB 5 -->
@@ -399,26 +484,15 @@
         <div class="month-picker-box">
             <label for="allFilterMonth">📅 Chọn Tháng Tổng Kết:</label>
             <select id="allFilterMonth" onchange="renderAllRoomsSummary()">
-                <option value="1" selected>Tháng 1</option>
-                <option value="2">Tháng 2</option>
-                <option value="3">Tháng 3</option>
-                <option value="4">Tháng 4</option>
-                <option value="5">Tháng 5</option>
-                <option value="6">Tháng 6</option>
-                <option value="7">Tháng 7</option>
-                <option value="8">Tháng 8</option>
-                <option value="9">Tháng 9</option>
-                <option value="10">Tháng 10</option>
-                <option value="11">Tháng 11</option>
-                <option value="12">Tháng 12</option>
+                <option value="1" selected>Tháng 1</option><option value="2">Tháng 2</option><option value="3">Tháng 3</option>
+                <option value="4">Tháng 4</option><option value="5">Tháng 5</option><option value="6">Tháng 6</option>
+                <option value="7">Tháng 7</option><option value="8">Tháng 8</option><option value="9">Tháng 9</option>
+                <option value="10">Tháng 10</option><option value="11">Tháng 11</option><option value="12">Tháng 12</option>
             </select>
             <select id="allFilterYear" onchange="renderAllRoomsSummary()">
-                <option value="2026">2026</option>
-                <option value="2027" selected>2027</option>
-                <option value="2028">2028</option>
+                <option value="2026">2026</option><option value="2027" selected>2027</option><option value="2028">2028</option>
             </select>
         </div>
-        <h3 style="color: var(--primary); margin-bottom: 12px; font-size: 16px;">📈 Tổng Thu - Chi Nana Homestay</h3>
         <div class="stats-grid">
             <div class="stat-card" style="background: #e8f5e9;"><h3>TỔNG DOANH THU</h3><div class="val" style="color: #2e7d32;" id="allTotalIncome">0k</div></div>
             <div class="stat-card" style="background: #ffebee;"><h3>TỔNG CHI PHÍ</h3><div class="val" style="color: #c62828;" id="allTotalExpense">0k</div></div>
@@ -426,19 +500,34 @@
         </div>
         <div class="table-container" style="margin-top: 15px;">
             <table class="cust-table">
-                <thead>
-                    <tr>
-                        <th>Tên Cơ Sở / Phòng</th>
-                        <th>Tổng Thu (Đã CK + Minibar)</th>
-                        <th>Tổng Chi Phí Phát Sinh</th>
-                        <th>Lợi Nhuận Ròng</th>
-                    </tr>
-                </thead>
-                <tbody id="allRoomsSummaryBody">
-                    <tr><td colspan="4" style="padding: 15px;">Đang tải dữ liệu tổng hợp các phòng...</td></tr>
-                </tbody>
+                <thead><tr><th>Tên Cơ Sở / Phòng</th><th>Tổng Thu</th><th>Tổng Chi Phí</th><th>Lợi Nhuận Ròng</th></tr></thead>
+                <tbody id="allRoomsSummaryBody"></tbody>
             </table>
         </div>
+    </div>
+
+    <!-- TAB 6: CẤU HÌNH TRANG KHÁCH & MÃ CHECK-IN -->
+    <div id="tabGuestConfig" class="tab-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <h3 style="color:var(--primary); font-size:16px;">🏠 Cấu hình Trang Khách cho: <span id="cfgRoomTitle">Cơ sở 1 - P101</span></h3>
+            <button class="btn-quick" onclick="openGuestDetail(currentRoomId)">👁 Xem thử như Khách</button>
+        </div>
+        <div class="config-grid">
+            <div class="config-item"><label>Mã cổng (tự mở trước 10p):</label><input type="text" id="cfgGateCode" placeholder="VD: 1234#"></div>
+            <div class="config-item"><label>Mã khóa phòng (tự mở trước 10p):</label><input type="text" id="cfgDoorCode" placeholder="VD: 5678#"></div>
+            <div class="config-item"><label>Link ảnh đại diện phòng:</label><input type="text" id="cfgImageUrl" placeholder="https://..."></div>
+            <div class="config-item"><label>Link video giới thiệu phòng (.mp4):</label><input type="text" id="cfgVideoUrl" placeholder="https://..."></div>
+            <div class="config-item"><label>Link ảnh hướng dẫn check-in:</label><input type="text" id="cfgCheckinImageUrl" placeholder="https://..."></div>
+            <div class="config-item"><label>Link video hướng dẫn check-in (.mp4):</label><input type="text" id="cfgCheckinVideoUrl" placeholder="https://..."></div>
+            <div class="config-item" style="grid-column: 1 / -1;">
+                <label>Các bước hướng dẫn check-in riêng (hiện ngay khi khách bấm vào phòng):</label>
+                <textarea id="cfgCheckinSteps" placeholder="Bước 1: Gửi xe tại...&#10;Bước 2: Nhập mã cổng...&#10;Bước 3: Lên tầng..."></textarea>
+            </div>
+        </div>
+        <button class="btn-add-booking" onclick="saveRoomGuestConfig()">💾 Lưu cấu hình Trang Khách</button>
+        <hr style="margin:20px 0; border:none; border-top:1px dashed #ffd0d7;">
+        <h4 style="color:var(--primary); margin-bottom:10px; font-size:14px;">Xem nhanh trạng thái tất cả phòng (Trang chủ Khách)</h4>
+        <div class="room-grid" id="adminPreviewRoomGrid"></div>
     </div>
 </div>
 
@@ -458,10 +547,7 @@
             <div class="form-item">
                 <label>Dọn phòng:</label>
                 <select id="editCleaner">
-                    <option value="">-- Chọn --</option>
-                    <option value="Cô">Cô</option>
-                    <option value="Nhật">Nhật</option>
-                    <option value="Cún">Cún</option>
+                    <option value="">-- Chọn --</option><option value="Cô">Cô</option><option value="Nhật">Nhật</option><option value="Cún">Cún</option>
                 </select>
             </div>
             <div class="form-item" style="grid-column: span 2;"><label>Ghi chú:</label><input type="text" id="editNote"></div>
@@ -479,7 +565,6 @@
         <h3>⚠️ CẢNH BÁO XÁC NHẬN PHÒNG</h3>
         <p>Bạn đang chuẩn bị lưu đơn vào:</p>
         <div class="room-target-highlight" id="confirmRoomNameText">Cơ sở 1 - P101</div>
-        <p style="font-size: 12px; color: #666;">Hãy chắc chắn rằng bạn không chọn nhầm phòng.</p>
         <div style="display: flex; gap: 8px; margin-top: 15px;">
             <button class="btn-add-booking" style="flex:1; background:#2e7d32;" onclick="executeProcessedBooking()">✅ Đúng phòng, Lưu ngay</button>
             <button class="btn-add-booking" style="flex:1; background:#ff4d4f;" onclick="closeConfirmModal()">❌ Hủy bỏ</button>
@@ -488,6 +573,8 @@
 </div>
 
 <script>
+    const ADMIN_PASSWORD = "nana2027"; // Đổi mật khẩu Chủ tại đây
+
     const firebaseConfig = {
       apiKey: "AIzaSyDqGCFOectf_Dl7JjhlNyh5j6Sl2_tl1Sc",
       authDomain: "nana-homestay.firebaseapp.com",
@@ -513,76 +600,262 @@
 
     let currentRoomId = "cs1_p101";
     let allRoomsDataCache = {};
+    let roomConfigsCache = {};
     let currentCustomers = {};
     let customersListener = null;
     let latestRoomFreeTextMap = {};
+    let activeGuestRoomId = null;
+
+    // --- PHÂN QUYỀN CHỦ / KHÁCH ---
+    function showAdminPasswordBox() {
+        document.getElementById('adminPwBox').style.display = 'block';
+        document.getElementById('adminPwInput').focus();
+    }
+    function verifyAdminLogin() {
+        const val = document.getElementById('adminPwInput').value;
+        if (val === ADMIN_PASSWORD) {
+            document.getElementById('pwError').style.display = 'none';
+            document.getElementById('roleGate').style.display = 'none';
+            document.getElementById('guestView').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'block';
+            renderGuestRoomCards('adminPreviewRoomGrid');
+            loadRoomConfigIntoForm();
+        } else {
+            document.getElementById('pwError').style.display = 'block';
+        }
+    }
+    function enterGuestMode() {
+        document.getElementById('roleGate').style.display = 'none';
+        document.getElementById('adminDashboard').style.display = 'none';
+        document.getElementById('guestView').style.display = 'block';
+        renderGuestRoomCards('guestRoomGrid');
+    }
+    function backToRoleGate() {
+        document.getElementById('adminDashboard').style.display = 'none';
+        document.getElementById('guestView').style.display = 'none';
+        document.getElementById('adminPwInput').value = '';
+        document.getElementById('roleGate').style.display = 'flex';
+    }
 
     window.onload = async function() {
-        await checkAndMigrateOldData();
         initRoomDataListeners();
-        listenToAllRoomsFirebase();
+        db.ref('rooms').on('value', (snap) => {
+            allRoomsDataCache = snap.val() || {};
+            renderStatsAndExpenses();
+            renderAllRoomsSummary();
+            renderAutoFreeSlots();
+            renderGuestRoomCards('guestRoomGrid');
+            renderGuestRoomCards('adminPreviewRoomGrid');
+        });
+        db.ref('roomConfigs').on('value', (snap) => {
+            roomConfigsCache = snap.val() || {};
+            loadRoomConfigIntoForm();
+            renderGuestRoomCards('guestRoomGrid');
+            renderGuestRoomCards('adminPreviewRoomGrid');
+        });
 
         const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        const todayIso = `${yyyy}-${mm}-${dd}`;
+        const todayIso = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
         const freeInput = document.getElementById('freeSlotsDate');
         if (freeInput) freeInput.value = todayIso;
         onFreeModeChange();
     };
 
-    async function checkAndMigrateOldData() {
-        try {
-            const oldSchedSnap = await db.ref('schedules').once('value');
-            const oldCustSnap = await db.ref('customers').once('value');
-            const oldExpSnap = await db.ref('expenses').once('value');
-            let updates = {};
-            let hasOldData = false;
-            if (oldSchedSnap.exists()) { updates['rooms/cs1_p101/schedules'] = oldSchedSnap.val(); updates['schedules'] = null; hasOldData = true; }
-            if (oldCustSnap.exists()) { updates['rooms/cs1_p101/customers'] = oldCustSnap.val(); updates['customers'] = null; hasOldData = true; }
-            if (oldExpSnap.exists()) { updates['rooms/cs1_p101/expenses'] = oldExpSnap.val(); updates['expenses'] = null; hasOldData = true; }
-            if (hasOldData) await db.ref().update(updates);
-        } catch (e) { console.error(e); }
+    // --- TÍNH TRẠNG THÁI PHÒNG TỰ ĐỘNG ---
+    function getRoomLiveStatus(roomId) {
+        const customers = (allRoomsDataCache[roomId] || {}).customers || {};
+        const now = Date.now();
+        let bestState = { label: "Trống", cls: "state-free" };
+
+        Object.values(customers).forEach(cust => {
+            const mKey = cust.monthKey || "2027_1";
+            const [yStr, mStr] = mKey.split('_');
+            const y = parseInt(yStr, 10) || 2027;
+            const m = parseInt(mStr, 10) || 1;
+            const startPt = parseBookingEndpoint(cust.checkin || '', y, m);
+            if (!startPt) return;
+            let endPt = parseBookingEndpoint(cust.checkout || '', startPt.year, startPt.month);
+            if (!endPt) endPt = { ...startPt, abs: startPt.abs + 120 };
+            if (endPt.abs <= startPt.abs) endPt.abs += 1440;
+
+            const inMs = startPt.abs * 60000;
+            const outMs = endPt.abs * 60000;
+
+            if (cust.liveStatus === 'checked_out') {
+                if (now >= inMs && now <= outMs + 3600000) bestState = { label: "Đã check-out", cls: "state-checked-out" };
+            } else if (cust.liveStatus === 'checked_in') {
+                if (now >= outMs - 30 * 60000 && now <= outMs + 60 * 60000) bestState = { label: "Chờ check-out", cls: "state-wait-out" };
+                else if (now < outMs + 60 * 60000) bestState = { label: "Đã check-in", cls: "state-checked-in" };
+            } else {
+                if (now >= inMs - 30 * 60000 && now <= outMs) bestState = { label: "Chờ check-in", cls: "state-wait-in" };
+            }
+        });
+        return bestState;
     }
 
+    function renderGuestRoomCards(containerId) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = ALL_ROOMS.map(room => {
+            const cfg = roomConfigsCache[room.id] || {};
+            const st = getRoomLiveStatus(room.id);
+            const thumb = cfg.imageUrl
+                ? `<img class="guest-room-thumb" src="${cfg.imageUrl}" alt="${room.name}">`
+                : `<div class="guest-room-thumb">🏠</div>`;
+            return `
+                <div class="guest-room-card" onclick="openGuestDetail('${room.id}')">
+                    ${thumb}
+                    <div class="guest-room-body">
+                        <div class="guest-room-top">
+                            <span class="guest-room-title">${room.name}</span>
+                            <span class="room-state-pill ${st.cls}">${st.label}</span>
+                        </div>
+                        <div style="font-size:12px; color:#777;">Nhấn để xem ảnh/video, hướng dẫn check-in & lấy mã phòng</div>
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+    function openGuestDetail(roomId) {
+        activeGuestRoomId = roomId;
+        const room = ALL_ROOMS.find(r => r.id === roomId);
+        const cfg = roomConfigsCache[roomId] || {};
+        const st = getRoomLiveStatus(roomId);
+
+        document.getElementById('detailRoomTitle').innerText = `🏠 ${room ? room.name : roomId}`;
+        document.getElementById('detailRoomStateWrap').innerHTML = `<span class="room-state-pill ${st.cls}">Trạng thái hiện tại: ${st.label}</span>`;
+
+        let mediaHtml = '';
+        if (cfg.imageUrl) mediaHtml += `<img src="${cfg.imageUrl}" alt="Ảnh phòng">`;
+        if (cfg.videoUrl) mediaHtml += `<video src="${cfg.videoUrl}" controls playsinline></video>`;
+        document.getElementById('detailMediaBox').innerHTML = mediaHtml || '<div style="font-size:12px; color:#888;">Chủ nhà chưa cập nhật ảnh/video giới thiệu cho phòng này.</div>';
+
+        document.getElementById('detailCheckinText').innerText = cfg.checkinSteps || "Chưa có hướng dẫn check-in chi tiết. Liên hệ chủ nhà để được hỗ trợ.";
+        let ciMedia = '';
+        if (cfg.checkinImageUrl) ciMedia += `<img src="${cfg.checkinImageUrl}" alt="Ảnh hướng dẫn check-in">`;
+        if (cfg.checkinVideoUrl) ciMedia += `<video src="${cfg.checkinVideoUrl}" controls playsinline></video>`;
+        document.getElementById('detailCheckinMedia').innerHTML = ciMedia;
+
+        document.getElementById('guestPhoneLookup').value = '';
+        document.getElementById('guestCodeResult').style.display = 'none';
+        document.getElementById('guestDetailModal').style.display = 'flex';
+    }
+
+    function closeGuestDetail() {
+        document.getElementById('guestDetailModal').style.display = 'none';
+    }
+
+    function lookupGuestAccessCode() {
+        const phoneInput = document.getElementById('guestPhoneLookup').value.replace(/\D/g, '');
+        const resBox = document.getElementById('guestCodeResult');
+        resBox.style.display = 'block';
+
+        if (!phoneInput) {
+            resBox.innerHTML = `<span style="color:#d32f2f;">Vui lòng nhập số điện thoại đã đặt phòng!</span>`;
+            return;
+        }
+
+        const customers = (allRoomsDataCache[activeGuestRoomId] || {}).customers || {};
+        const matches = Object.entries(customers).filter(([k, c]) => (c.phone || '').replace(/\D/g, '') === phoneInput);
+
+        if (!matches.length) {
+            resBox.innerHTML = `<span style="color:#d32f2f;">Không tìm thấy đơn đặt phòng khớp với SĐT này ở phòng hiện tại.</span>`;
+            return;
+        }
+
+        const [custKey, cust] = matches[matches.length - 1];
+        const cfg = roomConfigsCache[activeGuestRoomId] || {};
+        const [yStr, mStr] = (cust.monthKey || "2027_1").split('_');
+        const startPt = parseBookingEndpoint(cust.checkin || '', parseInt(yStr, 10) || 2027, parseInt(mStr, 10) || 1);
+        let endPt = startPt ? parseBookingEndpoint(cust.checkout || '', startPt.year, startPt.month) : null;
+        if (startPt && !endPt) endPt = { ...startPt, abs: startPt.abs + 120 };
+        if (startPt && endPt && endPt.abs <= startPt.abs) endPt.abs += 1440;
+
+        const now = Date.now();
+        const openCodeAt = startPt ? (startPt.abs - 10) * 60000 : 0; // Mở mã trước 10 phút
+        const canSeeCode = startPt && now >= openCodeAt && now <= (endPt.abs + 30) * 60000;
+
+        if (!canSeeCode) {
+            resBox.innerHTML = `
+                <b>Xin chào ${cust.name}!</b><br>
+                Giờ check-in của bạn: <b>${cust.checkin}</b>.<br>
+                <span style="color:#b26a00;">Mã cổng & mã phòng sẽ tự động hiển thị trước giờ check-in <b>10 phút</b>.</span>
+            `;
+            return;
+        }
+
+        resBox.innerHTML = `
+            <b>Xin chào ${cust.name}!</b> (${cust.checkin} - ${cust.checkout})<br>
+            🚪 Mã cổng: <span class="secret-code">${cfg.gateCode || 'Chưa cập nhật'}</span><br>
+            🔑 Mã phòng: <span class="secret-code">${cfg.doorCode || 'Chưa cập nhật'}</span>
+            <div class="checkin-action-row">
+                <button class="btn-add-booking" style="background:#1565c0;" onclick="setGuestLiveStatus('${activeGuestRoomId}','${custKey}','checked_in')">✅ Tôi đã Check-in</button>
+                <button class="btn-add-booking" style="background:#6a1b9a;" onclick="setGuestLiveStatus('${activeGuestRoomId}','${custKey}','checked_out')">🚪 Tôi đã Check-out</button>
+            </div>
+        `;
+    }
+
+    function setGuestLiveStatus(roomId, custKey, status) {
+        db.ref(`rooms/${roomId}/customers/${custKey}/liveStatus`).set(status, () => {
+            alert(status === 'checked_in' ? "✅ Đã cập nhật trạng thái: Đã check-in!" : "🚪 Đã cập nhật trạng thái: Đã check-out!");
+            const st = getRoomLiveStatus(roomId);
+            document.getElementById('detailRoomStateWrap').innerHTML = `<span class="room-state-pill ${st.cls}">Trạng thái hiện tại: ${st.label}</span>`;
+        });
+    }
+
+    function loadRoomConfigIntoForm() {
+        const select = document.getElementById('globalRoomSelect');
+        if (select) document.getElementById('cfgRoomTitle').innerText = select.options[select.selectedIndex].text;
+        const cfg = roomConfigsCache[currentRoomId] || {};
+        document.getElementById('cfgGateCode').value = cfg.gateCode || '';
+        document.getElementById('cfgDoorCode').value = cfg.doorCode || '';
+        document.getElementById('cfgImageUrl').value = cfg.imageUrl || '';
+        document.getElementById('cfgVideoUrl').value = cfg.videoUrl || '';
+        document.getElementById('cfgCheckinImageUrl').value = cfg.checkinImageUrl || '';
+        document.getElementById('cfgCheckinVideoUrl').value = cfg.checkinVideoUrl || '';
+        document.getElementById('cfgCheckinSteps').value = cfg.checkinSteps || '';
+    }
+
+    function saveRoomGuestConfig() {
+        const data = {
+            gateCode: document.getElementById('cfgGateCode').value.trim(),
+            doorCode: document.getElementById('cfgDoorCode').value.trim(),
+            imageUrl: document.getElementById('cfgImageUrl').value.trim(),
+            videoUrl: document.getElementById('cfgVideoUrl').value.trim(),
+            checkinImageUrl: document.getElementById('cfgCheckinImageUrl').value.trim(),
+            checkinVideoUrl: document.getElementById('cfgCheckinVideoUrl').value.trim(),
+            checkinSteps: document.getElementById('cfgCheckinSteps').value.trim()
+        };
+        db.ref(`roomConfigs/${currentRoomId}`).set(data, (err) => {
+            if (!err) alert("✅ Đã lưu cấu hình Trang Khách & Mã Check-in!");
+        });
+    }
+
+    // --- CÁC HÀM ADMIN CŨ (GIỮ NGUYÊN) ---
     function initRoomDataListeners() {
         const select = document.getElementById('globalRoomSelect');
         currentRoomId = select.value;
-        const selectedText = select.options[select.selectedIndex].text;
-        document.getElementById('roomSummaryTitle').innerText = `🏠 ${selectedText}`;
-
+        document.getElementById('roomSummaryTitle').innerText = `🏠 ${select.options[select.selectedIndex].text}`;
         if (customersListener) db.ref(`rooms/${currentRoomId}/customers`).off('value', customersListener);
         renderMonthlySchedule();
         renderAutoFreeSlots();
-
+        loadRoomConfigIntoForm();
         customersListener = db.ref(`rooms/${currentRoomId}/customers`).on('value', (snapshot) => {
             currentCustomers = snapshot.val() || {};
             renderCustomerTable();
             renderStatsAndExpenses();
         });
     }
-
-    function listenToAllRoomsFirebase() {
-        db.ref('rooms').on('value', (snapshot) => {
-            allRoomsDataCache = snapshot.val() || {};
-            renderStatsAndExpenses();
-            renderAllRoomsSummary();
-            renderAutoFreeSlots();
-        });
-    }
-
     function onRoomChanged() { initRoomDataListeners(); }
-
     function switchTab(event, tabId) {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         event.target.classList.add('active');
         document.getElementById(tabId).classList.add('active');
-
         if (tabId === 'tabFreeSlots') renderAutoFreeSlots();
         if (tabId === 'tabStats') renderStatsAndExpenses();
         if (tabId === 'tabAllRoomsSummary') renderAllRoomsSummary();
+        if (tabId === 'tabGuestConfig') { loadRoomConfigIntoForm(); renderGuestRoomCards('adminPreviewRoomGrid'); }
     }
 
     function parseMoneyInput(val) {
@@ -592,175 +865,74 @@
         if (str.includes('k')) return Math.round((parseFloat(str.replace('k', '')) || 0) * 1000);
         return parseFloat(str.replace(/[^0-9]/g, '')) || 0;
     }
-
-    function formatK(val) {
-        let num = parseMoneyInput(val);
-        if (num === 0) return "0k";
-        return (num / 1000) + "k";
-    }
-
+    function formatK(val) { let num = parseMoneyInput(val); return num === 0 ? "0k" : (num / 1000) + "k"; }
     function parseTimeToMinutes(str) {
         if (!str) return null;
         const m = str.match(/([0-9]{1,2})\s*(?:h|:|giờ)\s*([0-9]{1,2})?/i);
         if (!m) return null;
-        const h = parseInt(m[1], 10);
-        const min = m[2] ? parseInt(m[2], 10) : 0;
-        if (Number.isNaN(h) || Number.isNaN(min) || h > 24 || min >= 60) return null;
-        return h * 60 + min;
+        const h = parseInt(m[1], 10), min = m[2] ? parseInt(m[2], 10) : 0;
+        return (Number.isNaN(h) || Number.isNaN(min) || h > 24 || min >= 60) ? null : h * 60 + min;
     }
-
     function parseDayMonth(str, fallbackMonth) {
         if (!str) return { day: null, month: fallbackMonth };
         const m = str.match(/\(?([0-9]{1,2})\s*\/\s*([0-9]{1,2})\)?/);
-        if (!m) return { day: null, month: fallbackMonth };
-        return { day: parseInt(m[1], 10), month: parseInt(m[2], 10) };
+        return m ? { day: parseInt(m[1], 10), month: parseInt(m[2], 10) } : { day: null, month: fallbackMonth };
     }
-
-    function toAbsoluteMinutes(year, month, day, minsOfDay) {
-        const dt = new Date(year, month - 1, day, 0, 0, 0, 0);
-        return Math.floor(dt.getTime() / 60000) + minsOfDay;
-    }
-
-    function formatAbsMinutes(absMins) {
-        const dt = new Date(absMins * 60000);
-        const dStr = String(dt.getDate()).padStart(2, '0');
-        const mStr = String(dt.getMonth() + 1).padStart(2, '0');
-        const hStr = String(dt.getHours()).padStart(2, '0');
-        const minStr = String(dt.getMinutes()).padStart(2, '0');
-        return `${hStr}h${minStr} (${dStr}/${mStr})`;
-    }
-
+    function toAbsoluteMinutes(year, month, day, minsOfDay) { return Math.floor(new Date(year, month - 1, day, 0, 0, 0, 0).getTime() / 60000) + minsOfDay; }
     function formatTimeShort(minsFromDayStart) {
         const clamped = Math.max(0, Math.min(1440, minsFromDayStart));
-        const h = Math.floor(clamped / 60);
-        const m = clamped % 60;
+        const h = Math.floor(clamped / 60), m = clamped % 60;
         return m === 0 ? `${h}h` : `${h}h${String(m).padStart(2, '0')}`;
     }
-
     function formatHalfHourIndex(year, month, day, idx) {
-        const dt = new Date(year, month - 1, day);
-        dt.setMinutes(dt.getMinutes() + idx * 30);
-        const dStr = String(dt.getDate()).padStart(2, '0');
-        const mStr = String(dt.getMonth() + 1).padStart(2, '0');
+        const dt = new Date(year, month - 1, day); dt.setMinutes(dt.getMinutes() + idx * 30);
         const totalMins = dt.getHours() * 60 + dt.getMinutes();
-        const h1 = String(Math.floor(totalMins / 60)).padStart(2, '0');
-        const min1 = String(totalMins % 60).padStart(2, '0');
-        return `${h1}h${min1} (${dStr}/${mStr})`;
+        return `${String(Math.floor(totalMins / 60)).padStart(2, '0')}h${String(totalMins % 60).padStart(2, '0')} (${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')})`;
     }
-
     function parseBookingEndpoint(rawStr, fallbackYear, fallbackMonth) {
         if (!rawStr) return null;
-        const mins = parseTimeToMinutes(rawStr);
-        if (mins === null) return null;
-
+        const mins = parseTimeToMinutes(rawStr); if (mins === null) return null;
         const dmMatch = rawStr.match(/([0-9]{1,2})\s*\/\s*([0-9]{1,2})/);
-        const day = dmMatch ? parseInt(dmMatch[1], 10) : null;
-        const month = dmMatch ? parseInt(dmMatch[2], 10) : fallbackMonth;
+        const day = dmMatch ? parseInt(dmMatch[1], 10) : null, month = dmMatch ? parseInt(dmMatch[2], 10) : fallbackMonth;
         if (!day || !month) return null;
-
         let year = fallbackYear;
         if (fallbackMonth === 12 && month === 1) year = fallbackYear + 1;
         if (fallbackMonth === 1 && month === 12) year = fallbackYear - 1;
-
         return { year, month, day, mins, abs: toAbsoluteMinutes(year, month, day, mins) };
     }
 
     function computeRoomFreeSlotsForDate(roomId, year, month, day, cleanBufferMins = 30) {
-        const roomData = allRoomsDataCache[roomId] || {};
-        const customersObj = roomData.customers || {};
-
-        const dayStartAbs = toAbsoluteMinutes(year, month, day, 0);
-        const dayEndAbs = toAbsoluteMinutes(year, month, day, 24 * 60);
-        const windowStartAbs = toAbsoluteMinutes(year, month, day, 10 * 60 + 30); // 10h30 sáng
-        const windowEndAbs = toAbsoluteMinutes(year, month, day, 21 * 60 + 30);   // 21h30 tối
-        const night22Abs = toAbsoluteMinutes(year, month, day, 22 * 60);
-        const nextMorning10Abs = toAbsoluteMinutes(year, month, day, 24 * 60 + 10 * 60);
-
-        const bookings = [];
-        const dayBookingsSummary = [];
-
+        const customersObj = (allRoomsDataCache[roomId] || {}).customers || {};
+        const dayStartAbs = toAbsoluteMinutes(year, month, day, 0), dayEndAbs = toAbsoluteMinutes(year, month, day, 1440);
+        const windowStartAbs = toAbsoluteMinutes(year, month, day, 630), windowEndAbs = toAbsoluteMinutes(year, month, day, 1290);
+        const night22Abs = toAbsoluteMinutes(year, month, day, 1320), nextMorning10Abs = toAbsoluteMinutes(year, month, day, 2040);
+        const bookings = [], dayBookingsSummary = [];
         Object.values(customersObj).forEach(cust => {
-            const mKey = cust.monthKey || `${year}_${month}`;
-            const [yStr, mStr] = mKey.split('_');
-            const baseYear = parseInt(yStr, 10) || year;
-            const baseMonth = parseInt(mStr, 10) || month;
-
-            const startPt = parseBookingEndpoint(cust.checkin || '', baseYear, baseMonth);
+            const [yStr, mStr] = (cust.monthKey || `${year}_${month}`).split('_');
+            const startPt = parseBookingEndpoint(cust.checkin || '', parseInt(yStr, 10) || year, parseInt(mStr, 10) || month);
             if (!startPt) return;
-
-            let endPt = parseBookingEndpoint(cust.checkout || '', startPt.year, startPt.month);
-            if (!endPt) {
-                endPt = { ...startPt, abs: startPt.abs + 2 * 60 };
-            }
-            if (endPt.abs <= startPt.abs) {
-                endPt.abs += 24 * 60;
-            }
-
-            bookings.push({
-                start: startPt.abs,
-                end: endPt.abs,
-                busyStart: startPt.abs,
-                busyEnd: endPt.abs + cleanBufferMins
-            });
-
-            const touchesTargetDay = startPt.abs < dayEndAbs && endPt.abs > dayStartAbs;
-            if (touchesTargetDay) {
-                dayBookingsSummary.push(`${cust.name || 'Khách'} (${cust.checkin || '?'} - ${cust.checkout || '?'})`);
-            }
+            let endPt = parseBookingEndpoint(cust.checkout || '', startPt.year, startPt.month) || { ...startPt, abs: startPt.abs + 120 };
+            if (endPt.abs <= startPt.abs) endPt.abs += 1440;
+            bookings.push({ start: startPt.abs, end: endPt.abs, busyStart: startPt.abs, busyEnd: endPt.abs + cleanBufferMins });
+            if (startPt.abs < dayEndAbs && endPt.abs > dayStartAbs) dayBookingsSummary.push(`${cust.name || 'Khách'} (${cust.checkin} - ${cust.checkout})`);
         });
-
         const dayBusyMerged = [];
-        bookings
-            .filter(b => b.busyEnd > windowStartAbs && b.busyStart < windowEndAbs)
-            .sort((a, b) => a.busyStart - b.busyStart)
-            .forEach(b => {
-                const s = Math.max(windowStartAbs, b.busyStart);
-                const e = Math.min(windowEndAbs, b.busyEnd);
-                if (e <= s) return;
-                if (!dayBusyMerged.length || s > dayBusyMerged[dayBusyMerged.length - 1].end) {
-                    dayBusyMerged.push({ start: s, end: e });
-                } else {
-                    dayBusyMerged[dayBusyMerged.length - 1].end = Math.max(dayBusyMerged[dayBusyMerged.length - 1].end, e);
-                }
-            });
-
-        const segments = [];
-        let cursor = windowStartAbs;
-
+        bookings.filter(b => b.busyEnd > windowStartAbs && b.busyStart < windowEndAbs).sort((a, b) => a.busyStart - b.busyStart).forEach(b => {
+            const s = Math.max(windowStartAbs, b.busyStart), e = Math.min(windowEndAbs, b.busyEnd);
+            if (e <= s) return;
+            if (!dayBusyMerged.length || s > dayBusyMerged[dayBusyMerged.length - 1].end) dayBusyMerged.push({ start: s, end: e });
+            else dayBusyMerged[dayBusyMerged.length - 1].end = Math.max(dayBusyMerged[dayBusyMerged.length - 1].end, e);
+        });
+        const segments = []; let cursor = windowStartAbs;
         dayBusyMerged.forEach(b => {
-            if (b.start > cursor) {
-                const freeEnd = b.start - cleanBufferMins;
-                if (freeEnd - cursor >= 60) {
-                    segments.push({
-                        text: `${formatTimeShort(cursor - dayStartAbs)} - ${formatTimeShort(freeEnd - dayStartAbs)}`,
-                        type: "normal"
-                    });
-                }
-            }
+            if (b.start > cursor && (b.start - cleanBufferMins - cursor) >= 60) segments.push({ text: `${formatTimeShort(cursor - dayStartAbs)} - ${formatTimeShort(b.start - cleanBufferMins - dayStartAbs)}`, type: "normal" });
             cursor = Math.max(cursor, b.end);
         });
-
-        if (windowEndAbs > cursor && (windowEndAbs - cursor) >= 60) {
-            segments.push({
-                text: `${formatTimeShort(cursor - dayStartAbs)} - ${formatTimeShort(windowEndAbs - dayStartAbs)}`,
-                type: "normal"
-            });
-        }
-
+        if (windowEndAbs > cursor && (windowEndAbs - cursor) >= 60) segments.push({ text: `${formatTimeShort(cursor - dayStartAbs)} - ${formatTimeShort(windowEndAbs - dayStartAbs)}`, type: "normal" });
         const overnightBusy = bookings.some(b => b.start < nextMorning10Abs && b.end > night22Abs);
-        if (!overnightBusy) {
-            segments.push({ text: "Trống qua đêm", type: "overnight" });
-        } else {
-            segments.push({ text: "Kín qua đêm", type: "busy" });
-        }
-
-        if (!segments.length) {
-            segments.push({ text: "Không có khung trống", type: "none" });
-        }
-
+        segments.push({ text: overnightBusy ? "Kín qua đêm" : "Trống qua đêm", type: overnightBusy ? "busy" : "overnight" });
         return { segments, dayBookingsSummary };
     }
-
     function onFreeModeChange() {
         const mode = document.getElementById('freeSlotsMode').value;
         document.getElementById('freeDayControls').style.display = mode === 'day' ? 'inline-flex' : 'none';
@@ -768,613 +940,207 @@
         document.getElementById('freeUpcomingControls').style.display = mode === 'upcoming' ? 'inline-flex' : 'none';
         renderAutoFreeSlots();
     }
-
-    function setActiveQuickBtn(btn) {
-        document.querySelectorAll('.btn-quick').forEach(b => b.classList.remove('active'));
-        if (btn) btn.classList.add('active');
-    }
-
     function jumpFreeMonth(year, month, btn) {
-        document.getElementById('freeSlotsMode').value = 'month';
-        document.getElementById('freeSlotsYear').value = String(year);
-        document.getElementById('freeSlotsMonth').value = String(month);
-        setActiveQuickBtn(btn);
-        onFreeModeChange();
+        document.getElementById('freeSlotsMode').value = 'month'; document.getElementById('freeSlotsYear').value = String(year); document.getElementById('freeSlotsMonth').value = String(month);
+        document.querySelectorAll('.btn-quick').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); onFreeModeChange();
     }
-
     function jumpFreeUpcoming(days, btn) {
-        document.getElementById('freeSlotsMode').value = 'upcoming';
-        document.getElementById('freeUpcomingDays').value = String(days);
-        setActiveQuickBtn(btn);
-        onFreeModeChange();
+        document.getElementById('freeSlotsMode').value = 'upcoming'; document.getElementById('freeUpcomingDays').value = String(days);
+        document.querySelectorAll('.btn-quick').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); onFreeModeChange();
     }
-
     function buildDateListForFreeSlots() {
-        const mode = document.getElementById('freeSlotsMode').value;
-        const dates = [];
-        if (mode === 'day') {
-            const val = document.getElementById('freeSlotsDate').value;
-            if (!val) return dates;
-            const [y, m, d] = val.split('-').map(Number);
-            dates.push(new Date(y, m - 1, d));
-        } else if (mode === 'month') {
-            const year = parseInt(document.getElementById('freeSlotsYear').value, 10);
-            const month = parseInt(document.getElementById('freeSlotsMonth').value, 10);
-            const daysInMonth = new Date(year, month, 0).getDate();
-            for (let d = 1; d <= daysInMonth; d++) {
-                dates.push(new Date(year, month - 1, d));
-            }
-        } else {
-            const count = parseInt(document.getElementById('freeUpcomingDays').value, 10) || 14;
-            const now = new Date();
-            for (let i = 0; i < count; i++) {
-                dates.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i));
-            }
-        }
+        const mode = document.getElementById('freeSlotsMode').value, dates = [];
+        if (mode === 'day') { const val = document.getElementById('freeSlotsDate').value; if (val) { const [y, m, d] = val.split('-').map(Number); dates.push(new Date(y, m - 1, d)); } }
+        else if (mode === 'month') { const y = parseInt(document.getElementById('freeSlotsYear').value, 10), m = parseInt(document.getElementById('freeSlotsMonth').value, 10); for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) dates.push(new Date(y, m - 1, d)); }
+        else { const c = parseInt(document.getElementById('freeUpcomingDays').value, 10) || 14, now = new Date(); for (let i = 0; i < c; i++) dates.push(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i)); }
         return dates;
     }
-
     function renderAutoFreeSlots() {
-        const body = document.getElementById('freeSlotsBody');
-        const exportBox = document.getElementById('freeSlotsExportText');
-        const mode = document.getElementById('freeSlotsMode').value;
-        const scope = document.getElementById('freeSlotsScope').value;
+        const body = document.getElementById('freeSlotsBody'), exportBox = document.getElementById('freeSlotsExportText');
         if (!body || !exportBox) return;
-
-        const dates = buildDateListForFreeSlots();
-        if (!dates.length) return;
-
-        const roomsToRender = scope === 'all'
-            ? ALL_ROOMS
-            : ALL_ROOMS.filter(r => r.id === currentRoomId);
-
-        latestRoomFreeTextMap = {};
-        const exportLines = [];
-
+        const dates = buildDateListForFreeSlots(); if (!dates.length) return;
+        const roomsToRender = document.getElementById('freeSlotsScope').value === 'all' ? ALL_ROOMS : ALL_ROOMS.filter(r => r.id === currentRoomId);
+        const mode = document.getElementById('freeSlotsMode').value; latestRoomFreeTextMap = {}; const exportLines = [];
         if (mode === 'day') {
-            const dt = dates[0];
-            const year = dt.getFullYear(), month = dt.getMonth() + 1, day = dt.getDate();
-            const dayLabel = `${String(day).padStart(2,'0')}/${String(month).padStart(2,'0')}`;
-            exportLines.push(`📌 LỊCH TRỐNG NGÀY ${dayLabel}/${year}:`);
-
+            const dt = dates[0], y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
             let html = '<div class="free-slots-grid">';
             roomsToRender.forEach(room => {
-                const info = computeRoomFreeSlotsForDate(room.id, year, month, day, 30);
-                const linesHtml = info.segments.map(seg => {
-                    const cls = seg.type === 'overnight' ? 'overnight' : (seg.type === 'busy' ? 'busy' : (seg.type === 'none' ? 'none' : ''));
-                    const icon = seg.type === 'busy' ? '🔴' : (seg.type === 'none' ? '⚪' : '🟢');
-                    return `<div class="free-slot-line ${cls}">${icon} ${seg.text}</div>`;
-                }).join("");
-                const metaText = info.dayBookingsSummary.length
-                    ? `Đã book: ${info.dayBookingsSummary.join(" | ")}`
-                    : "Chưa có đơn book trong ngày.";
-                const copyText = `🏠 ${room.name} (${dayLabel}): ${info.segments.map(s => s.text).join(", ")}`;
-                latestRoomFreeTextMap[room.id] = copyText;
+                const info = computeRoomFreeSlotsForDate(room.id, y, m, d, 30);
+                latestRoomFreeTextMap[room.id] = `🏠 ${room.name} (${d}/${m}): ${info.segments.map(s => s.text).join(", ")}`;
                 exportLines.push(`- ${room.name}: ${info.segments.map(s => s.text).join(" | ")}`);
-
-                html += `
-                    <div class="free-room-card">
-                        <div class="free-room-head">
-                            <span class="free-room-name">🏠 ${room.name}</span>
-                            <button class="btn-copy-room" onclick="copySingleRoomFreeSlots('${room.id}', this)">Copy</button>
-                        </div>
-                        ${linesHtml}
-                        <div class="free-booking-meta">${metaText}</div>
-                    </div>`;
+                html += `<div class="free-room-card"><div class="free-room-head"><span class="free-room-name">🏠 ${room.name}</span><button class="btn-copy-room" onclick="navigator.clipboard?.writeText(latestRoomFreeTextMap['${room.id}'])">Copy</button></div>${info.segments.map(seg => `<div class="free-slot-line ${seg.type}">${seg.type==='busy'?'🔴':'🟢'} ${seg.text}</div>`).join("")}<div class="free-booking-meta">${info.dayBookingsSummary.join(" | ") || "Chưa có đơn."}</div></div>`;
             });
-            html += '</div>';
-            body.innerHTML = html;
+            body.innerHTML = html + '</div>';
         } else {
-            const titleLabel = mode === 'month'
-                ? `THÁNG ${dates[0].getMonth() + 1}/${dates[0].getFullYear()}`
-                : `${dates.length} NGÀY TỚI`;
-            exportLines.push(`📌 LỊCH TRỐNG ${titleLabel}:`);
-
-            let html = '<div class="table-container"><table class="free-month-table"><thead><tr><th>Ngày</th>';
-            roomsToRender.forEach(r => { html += `<th>${r.name}</th>`; });
-            html += '</tr></thead><tbody>';
-
+            let html = '<div class="table-container"><table class="free-month-table"><thead><tr><th>Ngày</th>' + roomsToRender.map(r => `<th>${r.name}</th>`).join('') + '</tr></thead><tbody>';
             dates.forEach(dt => {
-                const year = dt.getFullYear(), month = dt.getMonth() + 1, day = dt.getDate();
-                const label = `${dayNames[dt.getDay()]} ${String(day).padStart(2,'0')}/${String(month).padStart(2,'0')}`;
-                html += `<tr><td><b>${label}</b></td>`;
-                const rowExport = [];
-                roomsToRender.forEach(room => {
-                    const info = computeRoomFreeSlotsForDate(room.id, year, month, day, 30);
-                    const cellText = info.segments.map(s => s.text).join(" | ");
-                    html += `<td>${cellText}</td>`;
-                    rowExport.push(`${room.name}: ${cellText}`);
-                });
-                html += '</tr>';
-                exportLines.push(`- ${label}: ${rowExport.join(" ; ")}`);
+                const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+                const label = `${dayNames[dt.getDay()]} ${d}/${m}`;
+                html += `<tr><td><b>${label}</b></td>` + roomsToRender.map(room => `<td>${computeRoomFreeSlotsForDate(room.id, y, m, d, 30).segments.map(s => s.text).join(" | ")}</td>`).join('') + '</tr>';
+                exportLines.push(`- ${label}: ${roomsToRender.map(room => `${room.name}: ${computeRoomFreeSlotsForDate(room.id, y, m, d, 30).segments.map(s => s.text).join(" | ")}`).join(" ; ")}`);
             });
-            html += '</tbody></table></div>';
-            body.innerHTML = html;
+            body.innerHTML = html + '</tbody></table></div>';
         }
-
         exportBox.value = exportLines.join("\n");
     }
+    function copyAllFreeSlotsText() { const box = document.getElementById('freeSlotsExportText'); if (box && box.value) { navigator.clipboard?.writeText(box.value); alert("✅ Đã copy lịch trống!"); } }
 
-    function copySingleRoomFreeSlots(roomId, btn) {
-        const text = latestRoomFreeTextMap[roomId] || "";
-        if (!text) return;
-        navigator.clipboard?.writeText(text);
-        if (btn) {
-            const old = btn.innerText;
-            btn.innerText = "Đã copy";
-            setTimeout(() => { btn.innerText = old; }, 1200);
-        }
-    }
-
-    function copyAllFreeSlotsText() {
-        const box = document.getElementById('freeSlotsExportText');
-        if (!box || !box.value) return;
-        navigator.clipboard?.writeText(box.value);
-        alert("✅ Đã copy lịch trống!");
-    }
-
-    const pricing = {
-        normal: { combo2h: 150000, combo4h: 210000, overnight: 300000, fullday: 380000, nightday: 450000 },
-        weekend: { combo2h: 150000, combo4h: 210000, overnight: 330000, fullday: 420000, nightday: 490000 }
-    };
-    const EXTRA_HOURLY_RATE = 40000;
-
+    const pricing = { normal: { combo2h: 150000, combo4h: 210000, overnight: 300000, fullday: 380000, nightday: 450000 }, weekend: { combo2h: 150000, combo4h: 210000, overnight: 330000, fullday: 420000, nightday: 490000 } };
     function calculatePrice(inHour, inDay, inMonth, outHour, outDay, outMonth, year) {
         if (inHour === null || outHour === null || !inDay || !inMonth) return 0;
-        let dtIn = new Date(year, inMonth - 1, inDay);
-        let dayOfWeek = dtIn.getDay();
-        let isWeekend = (dayOfWeek === 0 || dayOfWeek === 5 || dayOfWeek === 6);
-        let rates = isWeekend ? pricing.weekend : pricing.normal;
-        if (inHour === 15) {
-            let basePrice = rates.nightday;
-            if (outHour > 10) basePrice += (outHour - 10) * EXTRA_HOURLY_RATE;
-            return basePrice;
-        }
+        const dw = new Date(year, inMonth - 1, inDay).getDay(), rates = (dw === 0 || dw === 5 || dw === 6) ? pricing.weekend : pricing.normal;
+        if (inHour === 15) return rates.nightday + (outHour > 10 ? (outHour - 10) * 40000 : 0);
         if (inHour === 22 && outHour === 10 && inDay !== outDay) return rates.overnight;
         if (inHour === 11 && outHour === 21 && inDay === outDay) return rates.fullday;
-        let calcOut = (outDay && outDay !== inDay) ? (outHour + 24) : outHour;
-        let diffH = calcOut - inHour;
-        if (diffH <= 2) return rates.combo2h;
-        if (diffH === 3) return rates.combo2h + EXTRA_HOURLY_RATE;
-        if (diffH === 4) return rates.combo4h;
-        let price = rates.combo4h + ((diffH - 4) * EXTRA_HOURLY_RATE);
-        return price > rates.fullday ? rates.fullday : price;
+        const diffH = ((outDay && outDay !== inDay) ? outHour + 24 : outHour) - inHour;
+        if (diffH <= 2) return rates.combo2h; if (diffH === 3) return rates.combo2h + 40000; if (diffH === 4) return rates.combo4h;
+        return Math.min(rates.combo4h + (diffH - 4) * 40000, rates.fullday);
     }
-
     function buildBookingHalfHourSlots(inMins, inDay, inMonth, outMins, outDay, outMonth, year) {
-        const guestSlots = [];
-        const cleaningSlots = [];
-        if (inMins === null || outMins === null || !inDay || !inMonth) {
-            return { guestSlots, cleaningSlots, allSlots: [] };
-        }
-
+        if (inMins === null || outMins === null || !inDay || !inMonth) return { allSlots: [] };
         const startDate = new Date(year, inMonth - 1, inDay, 0, 0, 0, 0);
-        const startTotalMins = inMins;
-
-        let endDay = outDay || inDay;
-        let endMonth = outMonth || inMonth;
-        let endYear = endMonth < inMonth ? year + 1 : year;
-        let endDate = new Date(endYear, endMonth - 1, endDay, 0, 0, 0, 0);
-        let endTotalMins = (endDate - startDate) / 60000 + outMins;
-        if (endTotalMins <= startTotalMins) {
-            endTotalMins += 24 * 60;
+        let endDate = new Date((outMonth || inMonth) < inMonth ? year + 1 : year, (outMonth || inMonth) - 1, outDay || inDay, 0, 0, 0, 0);
+        let endTotalMins = (endDate - startDate) / 60000 + outMins; if (endTotalMins <= inMins) endTotalMins += 1440;
+        const allSlots = [], seen = new Set();
+        for (let idx = Math.floor(inMins / 30); idx < Math.ceil((endTotalMins + 30) / 30); idx++) {
+            const dt = new Date(startDate.getTime() + idx * 30 * 60000);
+            const monthKey = `${dt.getFullYear()}_${dt.getMonth() + 1}`, slotKey = `d${dt.getDate()}_s${dt.getHours() * 2 + (dt.getMinutes() >= 30 ? 1 : 0)}`;
+            if (!seen.has(`${monthKey}:${slotKey}`)) { seen.add(`${monthKey}:${slotKey}`); allSlots.push({ monthKey, slotKey }); }
         }
-
-        const cleanEndTotalMins = endTotalMins + 30;
-
-        const addRangeToList = (fromMin, toMin, targetList) => {
-            const startIdx = Math.floor(fromMin / 30);
-            const endIdx = Math.ceil(toMin / 30);
-            for (let idx = startIdx; idx < endIdx; idx++) {
-                const slotDt = new Date(startDate.getTime() + idx * 30 * 60000);
-                const y = slotDt.getFullYear();
-                const m = slotDt.getMonth() + 1;
-                const d = slotDt.getDate();
-                const halfIdx = slotDt.getHours() * 2 + (slotDt.getMinutes() >= 30 ? 1 : 0);
-                targetList.push({
-                    monthKey: `${y}_${m}`,
-                    slotKey: `d${d}_s${halfIdx}`,
-                    label: formatHalfHourIndex(y, m, d, halfIdx)
-                });
-            }
-        };
-
-        addRangeToList(startTotalMins, endTotalMins, guestSlots);
-        addRangeToList(endTotalMins, cleanEndTotalMins, cleaningSlots);
-
-        const seen = new Set();
-        const allSlots = [];
-        [...guestSlots, ...cleaningSlots].forEach(s => {
-            const k = `${s.monthKey}:${s.slotKey}`;
-            if (!seen.has(k)) {
-                seen.add(k);
-                allSlots.push(s);
-            }
-        });
-
-        return { guestSlots, cleaningSlots, allSlots };
+        return { allSlots };
     }
 
     function confirmAndProcessBooking() {
-        const text = document.getElementById('pasteText').value.trim();
-        if (!text) { alert("Vui lòng dán nội dung tin nhắn chốt phòng!"); return; }
-        const roomSelect = document.getElementById('globalRoomSelect');
-        const roomNameText = roomSelect.options[roomSelect.selectedIndex].text;
-        document.getElementById('confirmRoomNameText').innerText = `📍 ${roomNameText}`;
+        if (!document.getElementById('pasteText').value.trim()) { alert("Vui lòng dán nội dung tin nhắn chốt phòng!"); return; }
+        const s = document.getElementById('globalRoomSelect'); document.getElementById('confirmRoomNameText').innerText = `📍 ${s.options[s.selectedIndex].text}`;
         document.getElementById('confirmRoomModal').style.display = 'flex';
     }
-
     function closeConfirmModal() { document.getElementById('confirmRoomModal').style.display = 'none'; }
-
     async function executeProcessedBooking() {
         closeConfirmModal();
-        const text = document.getElementById('pasteText').value.trim();
-        if (!text) return;
-        let name = "", phone = "", totalBill = 0, paid = 0, checkin = "", checkout = "", note = "";
-
-        let nameMatch = text.match(/Tên khách hàng:\s*([^\n\r]+)/i) || text.match(/Tên khách:\s*([^\n\r]+)/i);
-        if (nameMatch) name = nameMatch[1].trim();
-        let phoneMatch = text.match(/SĐT\s*:\s*([0-9\s.]+)/i);
-        if (phoneMatch) phone = phoneMatch[1].replace(/\s+/g, '').trim();
+        const text = document.getElementById('pasteText').value.trim(); if (!text) return;
+        let name = (text.match(/Tên khách(?: hàng)?:\s*([^\n\r]+)/i) || [])[1]?.trim() || "";
+        let phone = ((text.match(/SĐT\s*:\s*([0-9\s.]+)/i) || [])[1] || "").replace(/\s+/g, '');
+        let totalBill = 0, paid = 0;
         let billMatch = text.match(/Tổng bill:\s*([0-9kKtrTR.,]+)(?:\s*\((?:ĐÃ CK|CK)?\s*([0-9kKtrTR.,]+)\)?)?/i);
         if (billMatch) { totalBill = parseMoneyInput(billMatch[1]); if (billMatch[2]) paid = parseMoneyInput(billMatch[2]); }
         let paidMatch = text.match(/ĐÃ CK\s*([0-9kKtrTR.,]+)/i) || text.match(/Đã chuyển khoản:\s*([0-9kKtrTR.,]+)/i);
         if (paidMatch && !paid) paid = parseMoneyInput(paidMatch[1]);
         let timeMatch = text.match(/(?:Giờ check\s*in\s*-\s*out|Checkin\s*-\s*checkout)\s*:\s*(.+?)\s+-\s+([^\n\r]+)/i);
-        if (timeMatch) { checkin = timeMatch[1].trim(); checkout = timeMatch[2].trim(); }
-
+        let checkin = timeMatch ? timeMatch[1].trim() : "", checkout = timeMatch ? timeMatch[2].trim() : "";
         if (!name) { alert("Không tìm thấy Tên khách hàng!"); return; }
-
-        const now = new Date();
-        const day = String(now.getDate()).padStart(2, '0');
-        const month = String(now.getMonth() + 1).padStart(2, '0');
-        const todayStr = `${day}/${month}`;
-        let filterMonth = parseInt(document.getElementById('custFilterMonth').value) || (now.getMonth() + 1);
-        let filterYear = parseInt(document.getElementById('custFilterYear').value) || now.getFullYear();
-
-        const inMins = parseTimeToMinutes(checkin);
-        const outMins = parseTimeToMinutes(checkout);
-        const inDM = parseDayMonth(checkin, filterMonth);
-        const outDM = parseDayMonth(checkout, inDM.month);
-
-        let bookingYear = filterYear;
-        const currentYear = now.getFullYear();
-        const currentMonth = now.getMonth() + 1;
-        if (inDM.month === 1 && currentMonth === 12 && bookingYear === currentYear) {
-            bookingYear = currentYear + 1;
-        }
-
-        const inHour = inMins !== null ? Math.floor(inMins / 60) : null;
-        const outHour = outMins !== null ? Math.ceil(outMins / 60) : null;
-
-        if (totalBill === 0 && inHour !== null && outHour !== null) {
-            totalBill = calculatePrice(inHour, inDM.day, inDM.month, outHour, outDM.day, outDM.month, bookingYear);
-        }
-
-        const { allSlots } = buildBookingHalfHourSlots(
-            inMins, inDM.day, inDM.month,
-            outMins, outDM.day, outDM.month,
-            bookingYear
-        );
-
-        let scheduleUpdates = {};
-        allSlots.forEach(slot => {
-            scheduleUpdates[`rooms/${currentRoomId}/schedules/${slot.monthKey}/${slot.slotKey}`] = true;
-        });
-        if (Object.keys(scheduleUpdates).length > 0) db.ref().update(scheduleUpdates);
-
-        const newBooking = {
-            name, phone, checkin, checkout,
-            bookDate: todayStr,
-            totalBill, paid,
-            minibar: "", cleaner: "", note,
-            monthKey: `${bookingYear}_${inDM.month || filterMonth}`,
-            bookedSlots: allSlots.map(s => ({ monthKey: s.monthKey, slotKey: s.slotKey }))
-        };
-        db.ref(`rooms/${currentRoomId}/customers`).push(newBooking, (error) => {
-            if (!error) {
-                alert(`✅ Đã thêm đơn của: ${name} thành công!`);
-                document.getElementById('pasteText').value = "";
-                renderMonthlySchedule();
-            }
+        const now = new Date(), todayStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}`;
+        const filterMonth = parseInt(document.getElementById('custFilterMonth').value) || 1, filterYear = parseInt(document.getElementById('custFilterYear').value) || 2027;
+        const inMins = parseTimeToMinutes(checkin), outMins = parseTimeToMinutes(checkout), inDM = parseDayMonth(checkin, filterMonth), outDM = parseDayMonth(checkout, inDM.month);
+        if (totalBill === 0 && inMins !== null && outMins !== null) totalBill = calculatePrice(Math.floor(inMins/60), inDM.day, inDM.month, Math.ceil(outMins/60), outDM.day, outDM.month, filterYear);
+        const { allSlots } = buildBookingHalfHourSlots(inMins, inDM.day, inDM.month, outMins, outDM.day, outDM.month, filterYear);
+        const updates = {}; allSlots.forEach(s => { updates[`rooms/${currentRoomId}/schedules/${s.monthKey}/${s.slotKey}`] = true; });
+        if (Object.keys(updates).length) db.ref().update(updates);
+        db.ref(`rooms/${currentRoomId}/customers`).push({ name, phone, checkin, checkout, bookDate: todayStr, totalBill, paid, minibar: "", cleaner: "", note: "", liveStatus: "", monthKey: `${filterYear}_${inDM.month || filterMonth}`, bookedSlots: allSlots }, () => {
+            alert(`✅ Đã thêm đơn của: ${name}!`); document.getElementById('pasteText').value = ""; renderMonthlySchedule();
         });
     }
-
     function deleteCustomer(key) {
-        if (!confirm("Bạn có chắc muốn xóa lượt đặt phòng này?")) return;
-        const item = currentCustomers[key];
-        if (!item) return;
-        let updates = {};
-        updates[`rooms/${currentRoomId}/customers/${key}`] = null;
-        if (item.bookedSlots && Array.isArray(item.bookedSlots)) {
-            item.bookedSlots.forEach(slot => {
-                if (typeof slot === 'object' && slot.monthKey && slot.slotKey) {
-                    updates[`rooms/${currentRoomId}/schedules/${slot.monthKey}/${slot.slotKey}`] = null;
-                }
-            });
-        }
-        db.ref().update(updates, () => { alert("🗑️ Đã xóa đơn!"); renderMonthlySchedule(); });
+        if (!confirm("Xóa lượt đặt phòng này?")) return;
+        const item = currentCustomers[key]; if (!item) return;
+        const updates = { [`rooms/${currentRoomId}/customers/${key}`]: null };
+        (item.bookedSlots || []).forEach(s => { if (s.monthKey && s.slotKey) updates[`rooms/${currentRoomId}/schedules/${s.monthKey}/${s.slotKey}`] = null; });
+        db.ref().update(updates, () => renderMonthlySchedule());
     }
-
     function renderMonthlySchedule() {
-        const month = parseInt(document.getElementById('selectMonth').value);
-        const year = parseInt(document.getElementById('selectYear').value);
-        const daysInMonth = new Date(year, month, 0).getDate();
-        const headerRow = document.getElementById('scheduleHeader');
-        headerRow.innerHTML = '<th class="time-col">Khung giờ (30p)</th>';
-        for (let day = 1; day <= daysInMonth; day++) {
-            const dateObj = new Date(year, month - 1, day);
-            headerRow.innerHTML += `<th>${dayNames[dateObj.getDay()]} (${day}/${month})</th>`;
-        }
-        const tbody = document.getElementById('scheduleBody');
-        tbody.innerHTML = "<tr><td colspan='32' style='padding:15px;'>Đang tải...</td></tr>";
-        db.ref(`rooms/${currentRoomId}/schedules/${year}_${month}`).once('value', (snapshot) => {
-            const savedData = snapshot.val() || {};
-            tbody.innerHTML = "";
+        const month = parseInt(document.getElementById('selectMonth').value), year = parseInt(document.getElementById('selectYear').value), days = new Date(year, month, 0).getDate();
+        document.getElementById('scheduleHeader').innerHTML = '<th class="time-col">Khung giờ (30p)</th>' + Array.from({length: days}, (_, i) => `<th>${dayNames[new Date(year, month-1, i+1).getDay()]} (${i+1}/${month})</th>`).join('');
+        db.ref(`rooms/${currentRoomId}/schedules/${year}_${month}`).once('value', snap => {
+            const saved = snap.val() || {}, tbody = document.getElementById('scheduleBody'); tbody.innerHTML = "";
             for (let s = 0; s < 48; s++) {
-                const startMin = s * 30;
-                const endMin = startMin + 29;
-                const h1 = String(Math.floor(startMin / 60)).padStart(2, '0');
-                const m1 = String(startMin % 60).padStart(2, '0');
-                const h2 = String(Math.floor(endMin / 60)).padStart(2, '0');
-                const m2 = String(endMin % 60).padStart(2, '0');
-                const timeStr = `${h1}h${m1} - ${h2}h${m2}`;
-                let tr = document.createElement('tr');
-                tr.innerHTML = `<td class="time-col">${timeStr}</td>`;
-                for (let day = 1; day <= daysInMonth; day++) {
-                    const key = `d${day}_s${s}`;
-                    const legacyKey = `d${day}_h${Math.floor(s / 2)}`;
-                    const isBusy = savedData[key] === true || savedData[legacyKey] === true;
-                    tr.innerHTML += `<td><button class="status-btn ${isBusy ? 'btn-busy' : 'btn-free'}" onclick="toggleStatus(this, ${s}, ${day}, ${month})">${isBusy ? 'Đã có khách' : 'Trống'}</button></td>`;
-                }
-                tbody.appendChild(tr);
+                const t1 = `${String(Math.floor(s*30/60)).padStart(2,'0')}h${String((s*30)%60).padStart(2,'0')}`;
+                const t2 = `${String(Math.floor((s*30+29)/60)).padStart(2,'0')}h${String((s*30+29)%60).padStart(2,'0')}`;
+                tbody.innerHTML += `<tr><td class="time-col">${t1} - ${t2}</td>` + Array.from({length: days}, (_, i) => {
+                    const busy = saved[`d${i+1}_s${s}`] === true || saved[`d${i+1}_h${Math.floor(s/2)}`] === true;
+                    return `<td><button class="status-btn ${busy ? 'btn-busy' : 'btn-free'}" onclick="toggleStatus(this, ${s}, ${i+1}, ${month})">${busy ? 'Đã có khách' : 'Trống'}</button></td>`;
+                }).join('') + `</tr>`;
             }
         });
     }
-
     function toggleStatus(btn, slotIdx, day, month) {
-        const year = parseInt(document.getElementById('selectYear').value);
-        const key = `d${day}_s${slotIdx}`;
-        const legacyKey = `d${day}_h${Math.floor(slotIdx / 2)}`;
-        const isCurrentlyFree = btn.classList.contains('btn-free');
-        const updates = {};
-        updates[`rooms/${currentRoomId}/schedules/${year}_${month}/${key}`] = isCurrentlyFree;
-        if (!isCurrentlyFree) {
-            updates[`rooms/${currentRoomId}/schedules/${year}_${month}/${legacyKey}`] = null;
-        }
-        db.ref().update(updates, (error) => {
-            if (!error) {
-                btn.className = `status-btn ${isCurrentlyFree ? 'btn-busy' : 'btn-free'}`;
-                btn.innerText = isCurrentlyFree ? 'Đã có khách' : 'Trống';
-            }
-        });
+        const year = parseInt(document.getElementById('selectYear').value), isFree = btn.classList.contains('btn-free');
+        const updates = { [`rooms/${currentRoomId}/schedules/${year}_${month}/d${day}_s${slotIdx}`]: isFree };
+        if (!isFree) updates[`rooms/${currentRoomId}/schedules/${year}_${month}/d${day}_h${Math.floor(slotIdx/2)}`] = null;
+        db.ref().update(updates, () => { btn.className = `status-btn ${isFree ? 'btn-busy' : 'btn-free'}`; btn.innerText = isFree ? 'Đã có khách' : 'Trống'; });
     }
-
     function renderCustomerTable() {
-        const tbody = document.getElementById('customerBody');
-        tbody.innerHTML = "";
-        const selectedMonth = parseInt(document.getElementById('custFilterMonth').value);
-        const selectedYear = parseInt(document.getElementById('custFilterYear').value);
-        const targetMonthKey = `${selectedYear}_${selectedMonth}`;
-        const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
-        let totalMinibar = 0, totalBillSum = 0, totalPaidSum = 0, totalRemainingSum = 0, visibleCount = 0;
-
-        Object.keys(currentCustomers).forEach((key) => {
-            const item = currentCustomers[key];
-            if ((item.monthKey || "2027_1") !== targetMonthKey) return;
-            if (searchQuery !== "") {
-                const match = Object.values(item).some(val => (val || "").toString().toLowerCase().includes(searchQuery));
-                if (!match) return;
-            }
-            visibleCount++;
-            let totalBillVal = parseMoneyInput(item.totalBill);
-            let paidVal = parseMoneyInput(item.paid);
-            let minibarVal = parseMoneyInput(item.minibar);
-            let remainingVal = totalBillVal - paidVal;
-            totalMinibar += minibarVal; totalBillSum += totalBillVal; totalPaidSum += paidVal; totalRemainingSum += remainingVal;
-
-            tbody.innerHTML += `
-                <tr>
-                    <td><b>${visibleCount}</b></td>
-                    <td class="cust-name-cell" title="${item.name || ''}">${item.name || ''}</td>
-                    <td>${item.checkin || ''}</td>
-                    <td>${item.checkout || ''}</td>
-                    <td>${item.bookDate || ''}</td>
-                    <td><input type="text" class="admin-input-mini" value="${item.minibar || ''}" placeholder="0" onchange="updateCustomerField('${key}', 'minibar', this.value)"></td>
-                    <td style="color: var(--primary); font-weight:700;">${formatK(totalBillVal)}</td>
-                    <td style="color: #2e7d32; font-weight:700;">${formatK(paidVal)}</td>
-                    <td style="color: ${remainingVal > 0 ? '#c62828' : '#2e7d32'}; font-weight:700;">${formatK(remainingVal)}</td>
-                    <td><input type="text" class="admin-input-note-mini" value="${item.note || ''}" placeholder="Ghi chú" onchange="updateCustomerField('${key}', 'note', this.value)"></td>
-                    <td>
-                        <select class="admin-select-cleaner" onchange="updateCustomerField('${key}', 'cleaner', this.value)">
-                            <option value="" ${!item.cleaner ? 'selected' : ''}>-- Chọn --</option>
-                            <option value="Cô" ${item.cleaner === 'Cô' ? 'selected' : ''}>Cô</option>
-                            <option value="Nhật" ${item.cleaner === 'Nhật' ? 'selected' : ''}>Nhật</option>
-                            <option value="Cún" ${item.cleaner === 'Cún' ? 'selected' : ''}>Cún</option>
-                        </select>
-                    </td>
-                    <td>
-                        <div class="btn-action-group">
-                            <button class="btn-edit-cust" onclick="openEditModal('${key}')">Sửa</button>
-                            <button class="btn-del-cust" onclick="deleteCustomer('${key}')">Xóa</button>
-                        </div>
-                    </td>
-                </tr>`;
+        const tbody = document.getElementById('customerBody'); tbody.innerHTML = "";
+        const targetMonthKey = `${document.getElementById('custFilterYear').value}_${document.getElementById('custFilterMonth').value}`;
+        const q = document.getElementById('searchInput').value.toLowerCase().trim();
+        let sumMini = 0, sumBill = 0, sumPaid = 0, sumRem = 0, count = 0;
+        Object.keys(currentCustomers).forEach(key => {
+            const item = currentCustomers[key]; if ((item.monthKey || "2027_1") !== targetMonthKey) return;
+            if (q && !Object.values(item).some(v => (v || "").toString().toLowerCase().includes(q))) return;
+            count++; const bill = parseMoneyInput(item.totalBill), paid = parseMoneyInput(item.paid), mini = parseMoneyInput(item.minibar), rem = bill - paid;
+            sumMini += mini; sumBill += bill; sumPaid += paid; sumRem += rem;
+            const stText = item.liveStatus === 'checked_in' ? 'Đã check-in' : (item.liveStatus === 'checked_out' ? 'Đã check-out' : 'Chờ');
+            tbody.innerHTML += `<tr><td><b>${count}</b></td><td class="cust-name-cell">${item.name||''}</td><td>${item.checkin||''}</td><td>${item.checkout||''}</td><td>${item.bookDate||''}</td><td><input class="admin-input-mini" value="${item.minibar||''}" onchange="updateCustomerField('${key}','minibar',this.value)"></td><td>${formatK(bill)}</td><td style="color:#2e7d32;font-weight:700;">${formatK(paid)}</td><td style="color:${rem>0?'#c62828':'#2e7d32'};font-weight:700;">${formatK(rem)}</td><td><input class="admin-input-note-mini" value="${item.note||''}" onchange="updateCustomerField('${key}','note',this.value)"></td><td><select class="admin-select-cleaner" onchange="updateCustomerField('${key}','cleaner',this.value)"><option value="" ${!item.cleaner?'selected':''}>--</option><option value="Cô" ${item.cleaner==='Cô'?'selected':''}>Cô</option><option value="Nhật" ${item.cleaner==='Nhật'?'selected':''}>Nhật</option><option value="Cún" ${item.cleaner==='Cún'?'selected':''}>Cún</option></select></td><td><b>${stText}</b></td><td><div class="btn-action-group"><button class="btn-edit-cust" onclick="openEditModal('${key}')">Sửa</button><button class="btn-del-cust" onclick="deleteCustomer('${key}')">Xóa</button></div></td></tr>`;
         });
-        document.getElementById('sumMinibar').innerText = totalMinibar / 1000;
-        document.getElementById('sumTotalBill').innerText = totalBillSum / 1000;
-        document.getElementById('sumPaid').innerText = totalPaidSum / 1000;
-        document.getElementById('sumRemaining').innerText = totalRemainingSum / 1000;
-        document.getElementById('sumNanaTotal').innerText = (totalPaidSum + totalMinibar) / 1000;
+        document.getElementById('sumMinibar').innerText = sumMini / 1000; document.getElementById('sumTotalBill').innerText = sumBill / 1000;
+        document.getElementById('sumPaid').innerText = sumPaid / 1000; document.getElementById('sumRemaining').innerText = sumRem / 1000;
+        document.getElementById('sumNanaTotal').innerText = (sumPaid + sumMini) / 1000;
     }
-
     function updateCustomerField(key, field, value) { db.ref(`rooms/${currentRoomId}/customers/${key}/${field}`).set(value); }
-
     function openEditModal(key) {
-        const item = currentCustomers[key];
-        document.getElementById('editKey').value = key;
-        document.getElementById('editName').value = item.name || '';
-        document.getElementById('editPhone').value = item.phone || '';
-        document.getElementById('editCheckin').value = item.checkin || '';
-        document.getElementById('editCheckout').value = item.checkout || '';
-        document.getElementById('editTotal').value = formatK(item.totalBill);
-        document.getElementById('editPaid').value = formatK(item.paid);
-        document.getElementById('editMinibar').value = item.minibar || '';
-        document.getElementById('editCleaner').value = item.cleaner || '';
-        document.getElementById('editNote').value = item.note || '';
-        document.getElementById('editModal').style.display = 'flex';
+        const item = currentCustomers[key]; document.getElementById('editKey').value = key;
+        document.getElementById('editName').value = item.name || ''; document.getElementById('editPhone').value = item.phone || '';
+        document.getElementById('editCheckin').value = item.checkin || ''; document.getElementById('editCheckout').value = item.checkout || '';
+        document.getElementById('editTotal').value = formatK(item.totalBill); document.getElementById('editPaid').value = formatK(item.paid);
+        document.getElementById('editMinibar').value = item.minibar || ''; document.getElementById('editCleaner').value = item.cleaner || '';
+        document.getElementById('editNote').value = item.note || ''; document.getElementById('editModal').style.display = 'flex';
     }
-
     function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
-
     function saveEditedBooking() {
-        const key = document.getElementById('editKey').value;
-        const oldItem = currentCustomers[key] || {};
-        const newCheckin = document.getElementById('editCheckin').value.trim();
-        const newCheckout = document.getElementById('editCheckout').value.trim();
-
-        const filterMonth = parseInt(document.getElementById('custFilterMonth').value) || 1;
-        const filterYear = parseInt(document.getElementById('custFilterYear').value) || new Date().getFullYear();
-
-        const oldMonthKey = oldItem.monthKey || `${filterYear}_${filterMonth}`;
-        const [oldYStr, oldMStr] = oldMonthKey.split('_');
-        const baseYear = parseInt(oldYStr, 10) || filterYear;
-        const baseMonth = parseInt(oldMStr, 10) || filterMonth;
-
-        const inMins = parseTimeToMinutes(newCheckin);
-        const outMins = parseTimeToMinutes(newCheckout);
-        const inDM = parseDayMonth(newCheckin, baseMonth);
-        const outDM = parseDayMonth(newCheckout, inDM.month);
-
-        const { allSlots } = buildBookingHalfHourSlots(
-            inMins, inDM.day, inDM.month,
-            outMins, outDM.day, outDM.month,
-            baseYear
-        );
-
+        const key = document.getElementById('editKey').value, oldItem = currentCustomers[key] || {};
+        const newCheckin = document.getElementById('editCheckin').value.trim(), newCheckout = document.getElementById('editCheckout').value.trim();
+        const [oldY, oldM] = (oldItem.monthKey || "2027_1").split('_');
+        const baseYear = parseInt(oldY, 10) || 2027, baseMonth = parseInt(oldM, 10) || 1;
+        const inDM = parseDayMonth(newCheckin, baseMonth), outDM = parseDayMonth(newCheckout, inDM.month);
+        const { allSlots } = buildBookingHalfHourSlots(parseTimeToMinutes(newCheckin), inDM.day, inDM.month, parseTimeToMinutes(newCheckout), outDM.day, outDM.month, baseYear);
         const updates = {};
-
-        // 1. Xóa các slot cũ trên lịch
-        if (oldItem.bookedSlots && Array.isArray(oldItem.bookedSlots)) {
-            oldItem.bookedSlots.forEach(slot => {
-                if (typeof slot === 'object' && slot.monthKey && slot.slotKey) {
-                    updates[`rooms/${currentRoomId}/schedules/${slot.monthKey}/${slot.slotKey}`] = null;
-                }
-            });
-        }
-
-        // 2. Ghi các slot mới lên lịch
-        allSlots.forEach(slot => {
-            updates[`rooms/${currentRoomId}/schedules/${slot.monthKey}/${slot.slotKey}`] = true;
-        });
-
-        // 3. Cập nhật thông tin đơn
-        const newMonthKey = `${baseYear}_${inDM.month || baseMonth}`;
-        const updatedData = {
-            name: document.getElementById('editName').value.trim(),
-            phone: document.getElementById('editPhone').value.trim(),
-            checkin: newCheckin,
-            checkout: newCheckout,
-            totalBill: parseMoneyInput(document.getElementById('editTotal').value),
-            paid: parseMoneyInput(document.getElementById('editPaid').value),
-            minibar: document.getElementById('editMinibar').value.trim(),
-            cleaner: document.getElementById('editCleaner').value,
-            note: document.getElementById('editNote').value.trim(),
-            monthKey: newMonthKey,
-            bookedSlots: allSlots.map(s => ({ monthKey: s.monthKey, slotKey: s.slotKey }))
-        };
-
-        Object.keys(updatedData).forEach(field => {
-            updates[`rooms/${currentRoomId}/customers/${key}/${field}`] = updatedData[field];
-        });
-
-        db.ref().update(updates, (error) => {
-            if (!error) {
-                alert("✅ Đã cập nhật đơn và đồng bộ lại lịch!");
-                closeEditModal();
-                renderMonthlySchedule();
-                renderAutoFreeSlots();
-            }
-        });
+        (oldItem.bookedSlots || []).forEach(s => { if (s.monthKey && s.slotKey) updates[`rooms/${currentRoomId}/schedules/${s.monthKey}/${s.slotKey}`] = null; });
+        allSlots.forEach(s => { updates[`rooms/${currentRoomId}/schedules/${s.monthKey}/${s.slotKey}`] = true; });
+        Object.entries({ name: document.getElementById('editName').value.trim(), phone: document.getElementById('editPhone').value.trim(), checkin: newCheckin, checkout: newCheckout, totalBill: parseMoneyInput(document.getElementById('editTotal').value), paid: parseMoneyInput(document.getElementById('editPaid').value), minibar: document.getElementById('editMinibar').value.trim(), cleaner: document.getElementById('editCleaner').value, note: document.getElementById('editNote').value.trim(), monthKey: `${baseYear}_${inDM.month || baseMonth}`, bookedSlots: allSlots }).forEach(([f, v]) => { updates[`rooms/${currentRoomId}/customers/${key}/${f}`] = v; });
+        db.ref().update(updates, () => { alert("✅ Đã cập nhật đơn & đồng bộ lịch!"); closeEditModal(); renderMonthlySchedule(); renderAutoFreeSlots(); });
     }
-
     function addNewExpenseRow() {
-        const month = parseInt(document.getElementById('statFilterMonth').value);
-        const year = parseInt(document.getElementById('statFilterYear').value);
-        db.ref(`rooms/${currentRoomId}/expenses`).push({ name: "", qty: "", priceStr: "", price: 0, note: "", monthKey: `${year}_${month}` });
+        db.ref(`rooms/${currentRoomId}/expenses`).push({ name: "", qty: "", priceStr: "", price: 0, note: "", monthKey: `${document.getElementById('statFilterYear').value}_${document.getElementById('statFilterMonth').value}` });
     }
-
     function updateExpenseCell(key, field, value) {
         if (field === 'priceStr') db.ref(`rooms/${currentRoomId}/expenses/${key}`).update({ priceStr: value, price: parseMoneyInput(value) });
         else db.ref(`rooms/${currentRoomId}/expenses/${key}/${field}`).set(value);
     }
-
     function deleteExpenseItem(key) { if (confirm("Xóa khoản chi phí này?")) db.ref(`rooms/${currentRoomId}/expenses/${key}`).remove(); }
-
     function renderStatsAndExpenses() {
-        const month = parseInt(document.getElementById('statFilterMonth').value);
-        const year = parseInt(document.getElementById('statFilterYear').value);
-        const targetMonthKey = `${year}_${month}`;
+        const month = document.getElementById('statFilterMonth').value, year = document.getElementById('statFilterYear').value, targetKey = `${year}_${month}`;
         document.getElementById('expenseTitleText').innerText = `Chi phí phát sinh T${month}`;
-        let totalIncome = 0;
-        let roomObj = allRoomsDataCache[currentRoomId] || {};
-        let customers = roomObj.customers || {};
-        let expenses = roomObj.expenses || {};
-        Object.values(customers).forEach(item => {
-            if ((item.monthKey || "2027_1") === targetMonthKey) totalIncome += parseMoneyInput(item.paid) + parseMoneyInput(item.minibar);
+        const room = allRoomsDataCache[currentRoomId] || {}; let income = 0, expSum = 0, c = 0;
+        Object.values(room.customers || {}).forEach(i => { if ((i.monthKey || "2027_1") === targetKey) income += parseMoneyInput(i.paid) + parseMoneyInput(i.minibar); });
+        const tbody = document.getElementById('expenseBody'); tbody.innerHTML = "";
+        Object.entries(room.expenses || {}).forEach(([k, i]) => {
+            if ((i.monthKey || "2027_1") === targetKey) { c++; const p = parseMoneyInput(i.priceStr || i.price); expSum += p; tbody.innerHTML += `<tr><td><b>${c}</b></td><td><input class="exp-tbl-input left-align" value="${i.name||''}" onchange="updateExpenseCell('${k}','name',this.value)"></td><td><input class="exp-tbl-input" value="${i.qty||''}" onchange="updateExpenseCell('${k}','qty',this.value)"></td><td><input class="exp-tbl-input" value="${i.priceStr||(p?formatK(p):'')}" onchange="updateExpenseCell('${k}','priceStr',this.value)"></td><td><input class="exp-tbl-input left-align" value="${i.note||''}" onchange="updateExpenseCell('${k}','note',this.value)"></td><td><button class="btn-del-cust" onclick="deleteExpenseItem('${k}')">Xóa</button></td></tr>`; }
         });
-        const tbody = document.getElementById('expenseBody');
-        tbody.innerHTML = "";
-        let totalExpenseSum = 0, count = 0;
-        Object.keys(expenses).forEach(key => {
-            const item = expenses[key];
-            if ((item.monthKey || "2027_1") === targetMonthKey) {
-                count++;
-                let itemPrice = parseMoneyInput(item.priceStr || item.price);
-                totalExpenseSum += itemPrice;
-                tbody.innerHTML += `
-                    <tr>
-                        <td><b>${count}</b></td>
-                        <td><input type="text" class="exp-tbl-input left-align" value="${item.name || ''}" onchange="updateExpenseCell('${key}', 'name', this.value)"></td>
-                        <td><input type="text" class="exp-tbl-input" value="${item.qty || ''}" onchange="updateExpenseCell('${key}', 'qty', this.value)"></td>
-                        <td><input type="text" class="exp-tbl-input" value="${item.priceStr || (itemPrice ? formatK(itemPrice) : '')}" onchange="updateExpenseCell('${key}', 'priceStr', this.value)"></td>
-                        <td><input type="text" class="exp-tbl-input left-align" value="${item.note || ''}" onchange="updateExpenseCell('${key}', 'note', this.value)"></td>
-                        <td><button class="btn-del-cust" onclick="deleteExpenseItem('${key}')">Xóa</button></td>
-                    </tr>`;
-            }
-        });
-        document.getElementById('sumExpenseTotal').innerText = totalExpenseSum > 0 ? (totalExpenseSum / 1000).toLocaleString('vi-VN') : "0";
-        document.getElementById('statTotalIncome').innerText = formatK(totalIncome);
-        document.getElementById('statTotalExpense').innerText = formatK(totalExpenseSum);
-        document.getElementById('statNetProfit').innerText = formatK(totalIncome - totalExpenseSum);
+        document.getElementById('sumExpenseTotal').innerText = expSum > 0 ? (expSum / 1000).toLocaleString('vi-VN') : "0";
+        document.getElementById('statTotalIncome').innerText = formatK(income); document.getElementById('statTotalExpense').innerText = formatK(expSum); document.getElementById('statNetProfit').innerText = formatK(income - expSum);
     }
-
-    async function renderAllRoomsSummary() {
-        const month = parseInt(document.getElementById('allFilterMonth').value);
-        const year = parseInt(document.getElementById('allFilterYear').value);
-        const targetMonthKey = `${year}_${month}`;
-        let summaryBody = document.getElementById('allRoomsSummaryBody');
-        if (!summaryBody) return;
-        let grandTotalIncome = 0, grandTotalExpense = 0, htmlContent = "";
+    function renderAllRoomsSummary() {
+        const targetKey = `${document.getElementById('allFilterYear').value}_${document.getElementById('allFilterMonth').value}`;
+        let gIn = 0, gEx = 0, html = "";
         ALL_ROOMS.forEach(room => {
-            let roomData = allRoomsDataCache[room.id] || {};
-            let roomIncome = 0;
-            Object.values(roomData.customers || {}).forEach(cust => {
-                if ((cust.monthKey || "2027_1") === targetMonthKey) roomIncome += parseMoneyInput(cust.paid) + parseMoneyInput(cust.minibar);
-            });
-            let roomExpense = 0;
-            Object.values(roomData.expenses || {}).forEach(exp => {
-                if ((exp.monthKey || "2027_1") === targetMonthKey) roomExpense += parseMoneyInput(exp.priceStr || exp.price);
-            });
-            grandTotalIncome += roomIncome; grandTotalExpense += roomExpense;
-            htmlContent += `<tr><td style="font-weight: 700; text-align: left; padding-left: 15px;">🏠 ${room.name}</td><td style="color: #2e7d32; font-weight: 700;">${formatK(roomIncome)}</td><td style="color: #c62828; font-weight: 700;">${formatK(roomExpense)}</td><td style="color: var(--primary); font-weight: 700;">${formatK(roomIncome - roomExpense)}</td></tr>`;
+            const d = allRoomsDataCache[room.id] || {}; let rIn = 0, rEx = 0;
+            Object.values(d.customers || {}).forEach(c => { if ((c.monthKey || "2027_1") === targetKey) rIn += parseMoneyInput(c.paid) + parseMoneyInput(c.minibar); });
+            Object.values(d.expenses || {}).forEach(e => { if ((e.monthKey || "2027_1") === targetKey) rEx += parseMoneyInput(e.priceStr || e.price); });
+            gIn += rIn; gEx += rEx;
+            html += `<tr><td style="font-weight:700;text-align:left;padding-left:15px;">🏠 ${room.name}</td><td style="color:#2e7d32;font-weight:700;">${formatK(rIn)}</td><td style="color:#c62828;font-weight:700;">${formatK(rEx)}</td><td style="color:var(--primary);font-weight:700;">${formatK(rIn-rEx)}</td></tr>`;
         });
-        summaryBody.innerHTML = htmlContent;
-        document.getElementById('allTotalIncome').innerText = formatK(grandTotalIncome);
-        document.getElementById('allTotalExpense').innerText = formatK(grandTotalExpense);
-        document.getElementById('allNetProfit').innerText = formatK(grandTotalIncome - grandTotalExpense);
+        document.getElementById('allRoomsSummaryBody').innerHTML = html;
+        document.getElementById('allTotalIncome').innerText = formatK(gIn); document.getElementById('allTotalExpense').innerText = formatK(gEx); document.getElementById('allNetProfit').innerText = formatK(gIn - gEx);
     }
 </script>
-
 </body>
 </html>
