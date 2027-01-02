@@ -136,7 +136,8 @@
         <h2>🔑 Tra cứu phòng & nhận mã Lockbox</h2>
         <p>
             Nhập <b>số điện thoại</b> bạn đã dùng để đặt phòng. Hệ thống sẽ chỉ hiển thị đúng phòng của bạn,
-            ảnh &amp; video hướng dẫn check-in, và tự động mở mã cổng/Lockbox <b>trước giờ check-in 10 phút</b>.
+            ảnh &amp; video hướng dẫn check-in, và tự động mở mã cổng/Lockbox <b>trước giờ check-in 10 phút</b>
+            (tự khóa <b>sau giờ check-out 15 phút</b>).
         </p>
         <div class="lookup-row">
             <input type="tel" id="guestPhoneLookup" placeholder="Nhập SĐT đặt phòng (VD: 0987654321)" onkeydown="if(event.key==='Enter') lookupGuestBooking()">
@@ -298,9 +299,10 @@
             return;
         }
 
+        // Mở mã trước check-in 10 phút, tự hết hạn sau check-out 15 phút
         let active = matches.find(b =>
             now >= (b.inMs - 10 * 60000) &&
-            now <= (b.outMs + 30 * 60000) &&
+            now <= (b.outMs + 15 * 60000) &&
             b.cust.liveStatus !== 'checked_out'
         );
 
@@ -331,6 +333,7 @@
 
         if (state === 'active') {
             if (isCS1) {
+                // Thứ tự riêng cho P101 & P601: 1. Hướng dẫn -> 2. Mã cổng -> 3. Lưu ý dây thẻ -> 4. Mã Lockbox -> 5. Nút Check-in/out
                 container.innerHTML = `
                     ${guideHtml}
                     <div class="section-card section-gate">
@@ -376,7 +379,7 @@
         } else {
             container.innerHTML = `
                 <div class="code-box locked">
-                    Lượt đặt phòng này đã hết giờ hoặc đã check-out nên mã cổng / Lockbox đã tự động khóa.
+                    Lượt đặt phòng này đã quá giờ check-out 15 phút hoặc đã check-out nên mã cổng / Lockbox đã tự động khóa.
                 </div>
                 ${guideHtml}
             `;
