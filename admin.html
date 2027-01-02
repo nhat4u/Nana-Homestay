@@ -666,7 +666,7 @@
         // Ưu tiên: (1) Đơn đang trong khung hiệu lực, (2) Đơn sắp tới gần nhất, (3) Đơn mới nhất đã qua
         let active = matches.find(b =>
             now >= (b.inMs - 10 * 60000) &&
-            now <= (b.outMs + 30 * 60000) &&
+            now <= (b.outMs + 15 * 60000) &&
             b.cust.liveStatus !== 'checked_out'
         );
 
@@ -717,7 +717,7 @@
             codeBox.className = 'code-box locked';
             codeBox.innerHTML = `
                 <b>Xin chào ${active.cust.name || 'Quý khách'}!</b><br>
-                Lượt đặt phòng này đã hết giờ hoặc đã check-out nên mã cổng / Lockbox đã tự động khóa.
+                Lượt đặt phòng này đã quá giờ check-out 15 phút hoặc đã check-out nên mã cổng / Lockbox đã tự động khóa.
             `;
         }
 
@@ -959,9 +959,51 @@
         let timeMatch = text.match(/(?:Giờ check\s*in\s*-\s*out|Checkin\s*-\s*checkout)\s*:\s*(.+?)\s+-\s+([^\n\r]+)/i);
         let checkin = timeMatch ? timeMatch[1].trim() : "", checkout = timeMatch ? timeMatch[2].trim() : "";
         if (!name) { alert("Không tìm thấy Tên khách hàng!"); return; }
+
         const now = new Date(), todayStr = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}`;
         const filterMonth = parseInt(document.getElementById('custFilterMonth').value) || 1, filterYear = parseInt(document.getElementById('custFilterYear').value) || 2027;
         const inMins = parseTimeToMinutes(checkin), outMins = parseTimeToMinutes(checkout), inDM = parseDayMonth(checkin, filterMonth), outDM = parseDayMonth(checkout, inDM.month);
+
+        // --- KIỂM TRA TRÙNG LỊCH (CÓ TÍNH 30P DỌN PHÒNG) ---
+        const newStartPt = parseBookingEndpoint(checkin, filterYear, inDM.month || filterMonth);
+        let newEndPt = parseBookingEndpoint(checkout, newStartPt ? newStartPt.year : filterYear, newStartPt ? newStartPt.month : filterMonth);
+        if (newStartPt) {
+            if (!newEndPt) newEndPt = { ...newStartPt, abs: newStartPt.abs + 120 };
+            if (newEndPt.abs <= newStartPt.abs) newEndPt.abs += 1440;
+
+            const cleanBufferMins = 30; // Đệm 30 phút dọn phòng (đổi thành 0 nếu không cần)
+            const newStart = newStartPt.abs;
+            const newEndWithBuffer = newEndPt.abs + cleanBufferMins;
+
+            const conflicts = [];
+            Object.values(currentCustomers).forEach(existing => {
+                const [yStr, mStr] = (existing.monthKey || `${filterYear}_${filterMonth}`).split('_');
+                const exStartPt = parseBookingEndpoint(existing.checkin || '', parseInt(yStr, 10) || filterYear, parseInt(mStr, 10) || filterMonth);
+                if (!exStartPt) return;
+                let exEndPt = parseBookingEndpoint(existing.checkout || '', exStartPt.year, exStartPt.month);
+                if (!exEndPt) exEndPt = { ...exStartPt, abs: exStartPt.abs + 120 };
+                if (exEndPt.abs <= exStartPt.abs) exEndPt.abs += 1440;
+
+                const exStart = exStartPt.abs;
+                const exEndWithBuffer = exEndPt.abs + cleanBufferMins;
+
+                if (newStart < exEndWithBuffer && newEndWithBuffer > exStart) {
+                    conflicts.push(`• ${existing.name || 'Khách'} (${existing.checkin} - ${existing.checkout})`);
+                }
+            });
+
+            if (conflicts.length > 0) {
+                const proceed = confirm(
+                    `⚠️ CẢNH BÁO TRÙNG LỊCH!\n` +
+                    `Đơn mới: ${name} (${checkin} - ${checkout})\n\n` +
+                    `Bị trùng / sát giờ dọn phòng (30p) với:\n${conflicts.join('\n')}\n\n` +
+                    `Nhấn OK để VẪN LƯU, hoặc Cancel để HỦY.`
+                );
+                if (!proceed) return;
+            }
+        }
+        // --- HẾT PHẦN KIỂM TRA TRÙNG LỊCH ---
+
         if (totalBill === 0 && inMins !== null && outMins !== null) totalBill = calculatePrice(Math.floor(inMins/60), inDM.day, inDM.month, Math.ceil(outMins/60), outDM.day, outDM.month, filterYear);
         const { allSlots } = buildBookingHalfHourSlots(inMins, inDM.day, inDM.month, outMins, outDM.day, outDM.month, filterYear);
         const updates = {}; allSlots.forEach(s => { updates[`rooms/${currentRoomId}/schedules/${s.monthKey}/${s.slotKey}`] = true; });
